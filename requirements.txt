@@ -1,0 +1,18 @@
+# --- Kernabhängigkeiten (Schritt 1) ---
+python-telegram-bot>=21.6,<23   # Telegram-Bot, async, Long Polling
+python-dotenv>=1.0              # .env laden
+faster-whisper>=1.0             # Speech-to-Text, lokal & kostenlos
+edge-tts>=6.1                   # Text-to-Speech, kostenlos
+
+# --- Ab Schritt 2 (Orchestrator) ---
+openai>=1.40                    # OpenAI API
+
+# --- Ab Schritt 3 (Capture-Agent + Erinnerungen) ---
+APScheduler>=3.10               # Persistente Scheduler-Jobs
+
+# --- Ab Schritt 6 (Sekretär: Kalender) ---
+caldav>=1.3                     # Apple/iCloud-Kalender über CalDAV
+
+# --- Entwicklung/Tests ---
+pytest>=8.0
+pytest-asyncio>=0.23
