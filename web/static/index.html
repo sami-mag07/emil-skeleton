@@ -1,0 +1,2851 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emil · Kontrollzentrum</title>
+<style>
+  :root {
+    --green: #0b996e; --green-soft: #e4f7d9; --green-ink: #0c5132;
+    --purple: #5f5cd6; --purple-soft: #ecebfb;
+    --cream: #faf6ec;
+    --ink: #1a1a1a; --muted: #6f6f6c; --faint: #a5a5a0;
+    --border: #e9e9e6; --hover: #f6f6f3;
+    --red: #d92d20; --amber: #d97706; --amber-soft: #fdf3e3;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font-family: -apple-system, "SF Pro Text", "Segoe UI", sans-serif;
+         background: #fff; color: var(--ink); display: flex; }
+  svg { flex-shrink: 0; }
+  button { font-family: inherit; }
+
+  /* ---------- Sidebar ---------- */
+  aside { width: 216px; flex-shrink: 0; border-right: 1px solid var(--border);
+          display: flex; flex-direction: column; padding: 18px 10px; }
+  .logo { display: flex; align-items: baseline; font-size: 25px; font-weight: 800;
+          letter-spacing: -0.03em; color: var(--ink); padding: 0 12px 18px; }
+  .logo .dot { color: var(--green); }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 11px; padding: 9px 13px;
+              border-radius: 999px; border: none; background: transparent;
+              font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left; }
+  .nav-item:hover { background: var(--hover); }
+  .nav-item.active { background: var(--green-soft); }
+  .nav-item.active svg { color: var(--green-ink); }
+  .nav-item .count { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted);
+                     background: var(--hover); border-radius: 999px; padding: 2px 7px; }
+  .nav-item.active .count { background: #fff; }
+  .side-foot { margin-top: auto; padding: 10px 13px; font-size: 12px; color: var(--muted);
+               display: flex; align-items: center; gap: 8px; }
+  .side-foot .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .side-foot.live .dot { background: var(--green); }
+
+  /* ---------- Main ---------- */
+  main { flex: 1; min-width: 0; height: 100vh; overflow-y: auto; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 26px 36px 44px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
+  .h1-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .h1-row h1 { margin-bottom: 0; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .card h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .card .desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+  .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+                   letter-spacing: .05em; margin: 20px 0 10px; }
+  .section-title:first-of-type { margin-top: 0; }
+
+  .btn-black { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px;
+               border: none; border-radius: 999px; background: var(--ink); color: #fff;
+               font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .btn-black:hover { background: #000; }
+  .btn-black:disabled { opacity: .45; cursor: default; }
+  .btn-line { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px;
+              border: 1px solid var(--border); border-radius: 999px; background: #fff;
+              color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-line:hover { background: var(--hover); }
+  .btn-line:disabled { opacity: .45; cursor: default; }
+  .link { color: var(--purple); font-weight: 600; font-size: 13px; cursor: pointer;
+          background: none; border: none; padding: 0; text-decoration: none; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px;
+           font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .badge.green { background: var(--green-soft); color: var(--green-ink); }
+  .badge.purple { background: var(--purple-soft); color: var(--purple); }
+  .badge.amber { background: var(--amber-soft); color: var(--amber); }
+  .badge.gray { background: var(--hover); color: var(--muted); }
+
+  /* ---------- Startseite ---------- */
+  .banner { background: var(--cream); border-radius: 14px; padding: 14px 18px;
+            display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .banner .t { font-size: 14px; font-weight: 700; }
+  .banner .h { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .banner .btn-black { margin-left: auto; flex-shrink: 0; }
+  .banner.warn { background: var(--amber-soft); }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tile { border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+  .tile .num { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .tile .lbl { font-size: 12px; color: var(--muted); margin-top: 1px; font-weight: 500; }
+  .tile.hl { background: var(--green-soft); border-color: transparent; }
+  .tile.hl .num { color: var(--green-ink); }
+
+  .home-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; } }
+
+  .chart { display: flex; align-items: flex-end; gap: 9px; height: 104px; margin-top: 14px;
+           padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+  .bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
+             align-items: center; height: 100%; cursor: default; }
+  .bar-col .bar { width: 70%; max-width: 30px; background: var(--green);
+                  border-radius: 4px 4px 0 0; min-height: 2px; }
+  .bar-col:hover .bar { background: var(--green-ink); }
+  .bar-col .top-val { font-size: 10.5px; font-weight: 700; color: var(--green-ink); margin-bottom: 3px; }
+  .chart-x { display: flex; gap: 9px; margin-top: 5px; }
+  .chart-x span { flex: 1; text-align: center; font-size: 10.5px; color: var(--faint); }
+  #tip { position: fixed; z-index: 90; background: var(--ink); color: #fff; font-size: 12px;
+         padding: 6px 10px; border-radius: 8px; pointer-events: none; display: none; white-space: nowrap; }
+  .src-row { display: flex; align-items: center; gap: 10px; padding: 7px 0;
+             border-top: 1px solid var(--border); font-size: 12.5px; }
+  .src-row:first-of-type { border-top: none; }
+  .src-row .name { font-weight: 600; min-width: 78px; }
+  .src-row .track { flex: 1; height: 6px; border-radius: 999px; background: #efefec; overflow: hidden; }
+  .src-row .fill { height: 100%; border-radius: 999px; background: var(--green); }
+  .src-row .n { font-size: 11.5px; color: var(--muted); min-width: 30px; text-align: right;
+                font-variant-numeric: tabular-nums; }
+
+  .usage-row { padding: 10px 0; border-top: 1px solid var(--border); }
+  .usage-row:first-of-type { border-top: none; padding-top: 10px; }
+  .usage-row .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .usage-row .name { font-size: 13px; font-weight: 600; }
+  .usage-row .val { font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+  .bar-h { height: 5px; border-radius: 999px; background: #efefec; margin-top: 8px; overflow: hidden; }
+  .bar-h .fill { height: 100%; border-radius: 999px; background: var(--green); }
+
+  .mini { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0;
+          border-top: 1px solid var(--border); font-size: 13px; }
+  .mini:first-of-type { border-top: none; }
+  .mini .t { font-weight: 600; line-height: 1.4; }
+  .mini .h { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+  .empty { margin: auto; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.7; padding: 22px; }
+
+  /* ---------- Tasks & To-dos ---------- */
+  .task { display: flex; gap: 13px; align-items: flex-start; padding: 13px 0; border-top: 1px solid var(--border); }
+  .task:first-of-type { border-top: none; }
+  .task .body { flex: 1; min-width: 0; }
+  .task .t { font-size: 14px; font-weight: 700; }
+  .task .why { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .task .row2 { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+  .task .acts { display: flex; gap: 7px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border);
+              background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--muted); }
+  .icon-btn:hover { background: var(--hover); color: var(--ink); }
+  .icon-btn.ok:hover { background: var(--green-soft); color: var(--green-ink); border-color: transparent; }
+
+  .todo { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .todo:first-of-type { border-top: none; }
+  .todo .circle { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border);
+                  background: #fff; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; color: transparent; }
+  .todo .circle:hover { border-color: var(--green); color: var(--green); }
+  .todo.done .circle { background: var(--green); border-color: var(--green); color: #fff; }
+  .todo.done .circle:hover { background: var(--muted); border-color: var(--muted); }
+  .todo .txt { font-size: 13.5px; flex: 1; }
+  .todo.done .txt { color: var(--faint); text-decoration: line-through; }
+  #todo-form { display: flex; gap: 9px; margin-bottom: 4px; }
+  #todo-form input { flex: 1; padding: 10px 15px; border-radius: 999px; border: 1px solid var(--border);
+                     font-size: 13.5px; outline: none; font-family: inherit; }
+  #todo-form input:focus { border-color: var(--ink); }
+
+  /* Prozess-Pruefung: eine Zeile je Anbindung, Probleme zuerst */
+  .chk-head { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .chk-row { display: flex; align-items: flex-start; gap: 9px; padding: 10px 0;
+             border-top: 1px solid var(--border); font-size: 13px; }
+  .chk-row .cdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+                   background: var(--green); }
+  .chk-row.bad .cdot { background: #b91c1c; }
+  .chk-row .cbody { flex: 1; min-width: 0; }
+  .chk-row .cname { font-weight: 700; }
+  .chk-row .ctext { color: var(--muted); line-height: 1.5; margin-top: 1px; }
+  .chk-row.bad .ctext { color: #b91c1c; }
+  .chk-fix { flex-shrink: 0; background: none; border: 0; padding: 0; cursor: pointer;
+             font: inherit; font-weight: 700; color: var(--purple); }
+  .chk-ok-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+                 color: var(--muted); margin-top: 16px; }
+
+  /* ---------- Implementierung ---------- */
+  .wf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .wf-grid { grid-template-columns: 1fr; } }
+  .wf { border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px;
+        display: flex; flex-direction: column; gap: 5px; }
+  .wf .head { display: flex; align-items: center; gap: 9px; }
+  .wf .head .t { flex: 1; }
+  .wf .ic { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+            background: var(--green-soft); color: var(--green-ink);
+            display: grid; place-items: center; }
+  .wf .t { font-size: 13.5px; font-weight: 700; }
+  .wf .h { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .wf .extra { margin-top: 7px; }
+  .wf .parcel { display: flex; align-items: center; gap: 8px; justify-content: space-between;
+                padding: 7px 0; border-top: 1px solid var(--border); font-size: 12.5px; }
+  .wf .parcel:first-child { border-top: none; }
+  .wf .parcel .h { font-size: 11px; }
+  .wf .extra .empty { padding: 8px 0; text-align: left; font-size: 12px; }
+  .tpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 860px) { .tpl-grid { grid-template-columns: 1fr; } }
+
+  .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1000px) { .app-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px) { .app-grid { grid-template-columns: repeat(2, 1fr); } }
+  .app { border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px;
+         display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left; background: #fff; }
+  .app:hover { background: var(--hover); }
+  .app .t { font-size: 13px; font-weight: 700; }
+  .app .h { font-size: 11.5px; color: var(--muted); line-height: 1.45; flex: 1; }
+
+  .rule { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .rule:first-of-type { border-top: none; }
+  .rule .body { flex: 1; min-width: 0; }
+  .rule .t { font-size: 13px; font-weight: 700; }
+  .rule .h { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .rule-form { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+  .rule-form .full { grid-column: 1 / -1; }
+
+  /* ---------- Formulare ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .field { margin-top: 13px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+          background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .chip:hover { background: var(--hover); }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  input[type=text], input[type=password], input[type=date], input[type=time], textarea {
+    width: 100%; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
+    background: #fff; color: var(--ink); font-size: 13px; outline: none; font-family: inherit; }
+  input:focus, textarea:focus { border-color: var(--ink); }
+  textarea { min-height: 100px; resize: vertical; line-height: 1.55; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px !important; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switch-row .label { font-size: 13px; font-weight: 600; }
+  .switch-row + .switch-row { margin-top: 9px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-row .btn-line { flex: 1 1 auto; justify-content: center; }
+  .stepper + .switch-row { margin-top: 11px; }
+  .switch { position: relative; width: 42px; height: 24px; border-radius: 999px;
+            background: #dcdcd8; border: none; cursor: pointer; transition: background .15s; flex-shrink: 0; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+                   border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+  .switch.on { background: var(--green); }
+  .switch.on::after { left: 21px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border);
+                    background: #fff; font-size: 16px; cursor: pointer; color: var(--ink); }
+  .stepper button:hover { background: var(--hover); }
+  .stepper .num { font-size: 15px; font-weight: 700; min-width: 44px; text-align: center; }
+  .savebar { display: flex; align-items: center; gap: 13px; }
+  #save-state { font-size: 12.5px; color: var(--muted); }
+  #save-state.ok { color: var(--green-ink); font-weight: 600; }
+
+  /* ---------- Modal ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(20,20,18,.45); z-index: 100;
+             display: none; align-items: center; justify-content: center; padding: 20px; }
+  .overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+           max-height: 86vh; overflow-y: auto; padding: 24px; }
+  .modal h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .modal .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .modal .m-foot { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+  .modal .m-close { margin-left: auto; }
+  .envbox { background: var(--hover); border-radius: 10px; padding: 10px 13px; margin-top: 12px;
+            font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .envbox code { font-family: ui-monospace, Menlo, monospace; background: #fff;
+                 border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 11px; }
+  .iv-q { font-size: 16px; font-weight: 700; margin: 14px 0 10px; line-height: 1.4; }
+  .iv-progress { height: 5px; border-radius: 999px; background: #efefec; overflow: hidden; margin-top: 14px; }
+  .iv-progress .fill { height: 100%; background: var(--green); border-radius: 999px; transition: width .2s; }
+
+  /* ---------- Kategorien ---------- */
+  .cat-head { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700;
+              color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 2px; }
+  .cat-head:first-child { margin-top: 8px; }
+  .cat-head .n { font-weight: 600; color: var(--faint); }
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .cat-select { border: 1px solid var(--border); background: var(--hover); color: var(--muted);
+                font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 7px;
+                cursor: pointer; font-family: inherit; outline: none; flex-shrink: 0; }
+  .cat-select:hover { color: var(--ink); background: #fff; }
+  #todo-cat { border: 1px solid var(--border); border-radius: 999px; padding: 0 12px;
+              font-size: 13px; font-weight: 600; font-family: inherit; background: #fff;
+              color: var(--muted); outline: none; cursor: pointer; }
+
+  /* ---------- Finanzen ---------- */
+  .donut-wrap { display: flex; gap: 26px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .donut-wrap svg { flex-shrink: 0; }
+  .donut-wrap svg circle { cursor: default; }
+  .legend { flex: 1; min-width: 180px; }
+  .leg-row { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 12.5px;
+             border-top: 1px solid var(--border); }
+  .leg-row:first-child { border-top: none; }
+  .leg-row .nm { font-weight: 600; flex: 1; }
+  .leg-row .val { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .leg-row .pct { color: var(--faint); font-size: 11.5px; min-width: 34px; text-align: right;
+                  font-variant-numeric: tabular-nums; }
+  .fin-row { display: flex; align-items: center; gap: 10px; padding: 9px 0;
+             border-top: 1px solid var(--border); font-size: 13px; }
+  .fin-row:first-of-type { border-top: none; }
+  .fin-row .nm { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+                 white-space: nowrap; }
+  .fin-row .sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .fin-row .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fin-row .amt.up { color: var(--green-ink); }
+  .fin-row .amt.down { color: var(--red); }
+  .fin-row.sum { border-top: 2px solid var(--border); }
+  .fin-form { display: flex; gap: 8px; margin-top: 13px; flex-wrap: wrap; }
+  .fin-form input, .fin-form select { flex: 1; min-width: 80px; width: auto; padding: 9px 13px;
+      border-radius: 999px; border: 1px solid var(--border); font-size: 12.5px; outline: none;
+      font-family: inherit; background: #fff; }
+  .fin-form input:focus { border-color: var(--ink); }
+  .icon-btn.sm { width: 27px; height: 27px; }
+  .icon-btn.plain { width: 26px; height: 26px; border: none; border-radius: 7px;
+                    background: transparent; color: var(--ink); }
+  .icon-btn.plain:hover { background: var(--hover); color: var(--ink); }
+  #grp-tabs { margin-bottom: 14px; }
+  #grp-tabs .chip .n { opacity: .55; font-weight: 600; margin-left: 4px; }
+  .hm-wrap { display: flex; gap: 3px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .hm-col { display: flex; flex-direction: column; gap: 3px; }
+  .hm-cell { width: 11px; height: 11px; border-radius: 3px; background: #efefec; flex-shrink: 0; }
+  .hm-cell.l1 { background: #d9f0cd; }
+  .hm-cell.l2 { background: #9fd487; }
+  .hm-cell.l3 { background: #4faf60; }
+  .hm-cell.l4 { background: #0c6b46; }
+  .hm-months { display: flex; gap: 3px; margin-top: 5px; font-size: 10px; color: var(--faint); }
+  .bar-col .bar.stack { display: flex; flex-direction: column; gap: 1px; background: transparent;
+                        overflow: hidden; cursor: pointer; }
+  .bar-col:hover .bar.stack { background: transparent; filter: brightness(.88); }
+  .bar-col .bar.stack span { width: 100%; display: block; }
+  /* ---------- Kalender-Grid ---------- */
+  .chip.sm { padding: 5px 13px; font-size: 12px; }
+  .cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .cal-head .chips { gap: 5px; }
+  #cal-label { margin-left: auto; font-weight: 700; font-size: 13px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { font-size: 10px; color: var(--faint); text-align: center; font-weight: 700;
+             text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
+  .cal-cell { border: 1px solid var(--border); border-radius: 8px; min-height: 62px;
+              padding: 4px 5px; overflow: hidden; cursor: pointer; background: #fff; min-width: 0; }
+  .cal-cell:hover { background: var(--hover); }
+  .cal-cell.other { opacity: .35; }
+  .cal-cell .d { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .cal-cell.today .d { display: inline-flex; width: 18px; height: 18px; border-radius: 50%;
+                       background: var(--green); color: #fff; align-items: center; justify-content: center; }
+  .cal-ev { display: block; margin-top: 2px; padding: 1px 5px; border-radius: 5px;
+            background: var(--green-soft); color: var(--green-ink); font-weight: 600;
+            font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-ev.allday { background: var(--purple-soft); color: var(--purple); }
+  .cal-more { font-size: 9.5px; color: var(--faint); margin-top: 1px; }
+  .cal-wcol { border: 1px solid var(--border); border-radius: 8px; padding: 5px;
+              min-height: 150px; min-width: 0; }
+  .cal-wcol.today { border-color: var(--green); }
+  .cal-wcol .wd { font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center;
+                  margin-bottom: 4px; }
+  .cal-wcol.today .wd { color: var(--green-ink); }
+  .cal-wcol .cal-ev { white-space: normal; }
+
+  .overlay.open .modal { animation: popIn .18s ease; }
+  @keyframes popIn { from { transform: scale(.95) translateY(10px); opacity: 0; }
+                     to { transform: none; opacity: 1; } }
+  #xm-cat, #mi-body select { width: 100%; }
+  #xm-cat, #ed-cat { width: 100%; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink); font-size: 13px; font-family: inherit; outline: none; }
+  #xm-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin-top: 6px;
+               font-variant-numeric: tabular-nums; }
+
+  /* ---------- Mobile: Topbar mit Burger, Sidebar als Schublade ---------- */
+  .topbar { display: none; }
+  .backdrop { position: fixed; inset: 0; background: rgba(20,20,18,.45); z-index: 105; display: none; }
+  @media (max-width: 880px) {
+    html, body { height: auto; }
+    body { display: block; }
+    main { height: auto; overflow: visible; }
+    .topbar { position: sticky; top: 0; z-index: 90; display: flex; align-items: center;
+              gap: 12px; background: #fff; border-bottom: 1px solid var(--border);
+              padding: 10px 14px; }
+    .topbar .logo { padding: 0; font-size: 21px; }
+    .burger { display: grid; place-items: center; width: 38px; height: 38px;
+              border: 1px solid var(--border); border-radius: 10px; background: #fff;
+              cursor: pointer; color: var(--ink); }
+    aside { position: fixed; top: 0; left: 0; bottom: 0; z-index: 110; background: #fff;
+            width: 256px; padding-top: 22px; overflow-y: auto;
+            transform: translateX(-105%); transition: transform .22s ease;
+            box-shadow: 0 0 40px rgba(0,0,0,.14); }
+    body.nav-open aside { transform: none; }
+    body.nav-open .backdrop { display: block; }
+    .nav-item { padding: 12px 13px; font-size: 14.5px; }
+
+    .page { padding: 18px 16px 40px; }
+    h1 { font-size: 24px; }
+    .h1-row, .cal-head, .banner, #todo-form, .savebar { flex-wrap: wrap; }
+    .banner .btn-black { margin-left: 0; }
+    .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tile .num { font-size: 21px; }
+    #todo-form input { flex: 1 1 100%; }
+    .rule-form { grid-template-columns: 1fr; }
+    .fin-form input, .fin-form select { min-width: 0; }
+    .modal { padding: 18px; border-radius: 14px; max-height: 92dvh; }
+
+    /* Kalender: Monat mit kompakten Zellen, Woche untereinander */
+    .cal-head { row-gap: 8px; }
+    .cal-cell { min-height: 46px; padding: 3px 4px; border-radius: 6px; }
+    .cal-ev { font-size: 8.5px; padding: 1px 3px; }
+    .cal-more { font-size: 8.5px; }
+    .cal-grid.week { grid-template-columns: 1fr; }
+    .cal-grid.week .cal-wcol { min-height: 0; display: flex; flex-wrap: wrap;
+                               align-items: center; gap: 4px; padding: 7px 8px; }
+    .cal-grid.week .cal-wcol .wd { margin: 0 6px 0 0; flex-shrink: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="tip"></div>
+
+<header class="topbar">
+  <button class="burger" id="burger" type="button" aria-label="Menü öffnen">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+  </button>
+  <div class="logo">Emil<span class="dot">.</span></div>
+</header>
+<div class="backdrop" id="backdrop"></div>
+
+<aside>
+  <div class="logo">Emil<span class="dot">.</span></div>
+  <nav>
+    <button class="nav-item active" data-view="home">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Startseite
+    </button>
+    <button class="nav-item" data-view="tasks">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg>
+      Tasks <span class="count" id="count-tasks">0</span>
+    </button>
+    <button class="nav-item" data-view="todos">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><line x1="13" y1="6" x2="21" y2="6"/><line x1="13" y1="12" x2="21" y2="12"/><line x1="13" y1="18" x2="21" y2="18"/></svg>
+      To-dos <span class="count" id="count-todos">0</span>
+    </button>
+    <button class="nav-item" data-view="finanzen">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      Finanzen
+    </button>
+    <button class="nav-item" data-view="kalender">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Kalender
+    </button>
+    <button class="nav-item" data-view="implement">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3"/><path d="M5 9v6"/><circle cx="5" cy="18" r="3"/><path d="M12 3v18"/><circle cx="19" cy="6" r="3"/><path d="M16 15.7A9 9 0 0 0 19 9"/></svg>
+      Implementierung
+    </button>
+    <button class="nav-item" data-view="custom">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>
+      Anpassen
+    </button>
+  </nav>
+  <div class="side-foot" id="side-foot"><span class="dot"></span><span id="mode-text">…</span></div>
+</aside>
+
+<main>
+
+  <!-- ============ STARTSEITE ============ -->
+  <section class="view active page" id="view-home">
+    <h1 id="greeting">Hallo</h1>
+
+    <div class="banner" id="iv-banner" style="display:none">
+      <div>
+        <div class="t">Emil kennt dich noch nicht richtig</div>
+        <div class="h">2-Minuten-Interview: Emil stellt dir Fragen und baut sich seinen eigenen Kontext über dich. Je besser der ist, desto besser passen Tasks und Events.</div>
+      </div>
+      <button class="btn-black" id="iv-start">Interview starten</button>
+    </div>
+    <div class="banner warn" id="perm-banner" style="display:none">
+      <div>
+        <div class="t">Einrichtung unvollständig</div>
+        <div class="h" id="perm-banner-text"></div>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile hl"><div class="num" id="stat-today">0</div><div class="lbl">Nachrichten heute</div></div>
+      <div class="tile"><div class="num" id="stat-tasks">0</div><div class="lbl">Offene Tasks</div></div>
+      <div class="tile"><div class="num" id="stat-todos">0</div><div class="lbl">Offene To-dos</div></div>
+      <div class="tile"><div class="num" id="stat-total">0</div><div class="lbl">Nachrichten insgesamt</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h2>Nachrichten der letzten 7 Tage</h2>
+      <div class="chart" id="chart"></div>
+      <div class="chart-x" id="chart-x"></div>
+      <div style="margin-top:12px" id="src-list"></div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:0">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <h2>Neueste Tasks</h2>
+          <button class="link" data-goto="tasks">Alle Tasks</button>
+        </div>
+        <div id="home-tasks" style="margin-top:4px"><div class="empty">Noch keine Tasks.</div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <h2>Offene To-dos</h2>
+          <button class="link" data-goto="todos">Alle To-dos</button>
+        </div>
+        <div id="home-todos" style="margin-top:4px"><div class="empty">Keine offenen To-dos.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TASKS ============ -->
+  <section class="view page" id="view-tasks">
+    <div class="h1-row">
+      <h1>Tasks</h1>
+      <button class="btn-black" id="btn-run-manager">Manager laufen lassen</button>
+    </div>
+    <div class="card">
+      <h2>Offene Tasks</h2>
+      <div id="task-list" style="margin-top:6px">
+        <div class="empty">Noch keine Tasks. Lass den Manager laufen, er macht aus deinen To-dos konkrete Schritte.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TO-DOS ============ -->
+  <section class="view page" id="view-todos">
+    <h1>To-dos</h1>
+    <div class="chips" id="grp-tabs"></div>
+
+    <div id="grp-panel" style="display:none">
+      <div class="tiles">
+        <div class="tile hl"><div class="num" id="gp-open">0</div><div class="lbl">Offen (To-dos + Tasks)</div></div>
+        <div class="tile"><div class="num" id="gp-done">0</div><div class="lbl">Erledigt gesamt</div></div>
+        <div class="tile"><div class="num" id="gp-since">…</div><div class="lbl">Dran seit</div></div>
+        <div class="tile"><div class="num" id="gp-rate">0</div><div class="lbl">Erledigt pro Woche (Ø 4 Wochen)</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2 id="gp-title">Aktivität</h2>
+        <div class="desc">Letzte 20 Wochen</div>
+        <div id="heatmap"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="todo-form">
+        <input id="todo-input" placeholder="Neues To-do …" autocomplete="off">
+        <select id="todo-cat" title="Kategorie"><option value="">Auto</option></select>
+        <button type="submit" class="btn-black">Hinzufügen</button>
+      </form>
+      <div id="todo-list"></div>
+      <div style="margin-top:13px;display:flex;align-items:center;gap:12px">
+        <button class="btn-line" id="btn-todos-to-tasks">Manager: mach Tasks draus</button>
+        <span style="font-size:12px;color:var(--muted)">Auch per WhatsApp: „Merk dir: …“</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINANZEN ============ -->
+  <section class="view page" id="view-finanzen">
+    <h1>Finanzen</h1>
+
+    <div class="tiles">
+      <div class="tile hl"><div class="num" id="fin-month">0&nbsp;€</div><div class="lbl">Ausgaben diesen Monat</div></div>
+      <div class="tile"><div class="num" id="fin-week">0&nbsp;€</div><div class="lbl">Letzte 7 Tage</div></div>
+      <div class="tile"><div class="num" id="fin-depot">…</div><div class="lbl">Depotwert</div></div>
+      <div class="tile"><div class="num" id="fin-total">…</div><div class="lbl">Gesamtvermögen</div></div>
+    </div>
+
+    <div class="home-grid">
+      <div class="card">
+        <h2>Ausgaben nach Kategorie</h2>
+        <div class="desc">Letzte 30 Tage</div>
+        <div class="donut-wrap">
+          <svg id="fin-donut" width="150" height="150" viewBox="0 0 150 150"></svg>
+          <div class="legend" id="fin-legend"><div class="empty">Noch keine Ausgaben.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+          <div>
+            <h2>Ausgaben pro Monat</h2>
+            <div class="desc">Die letzten 6 Monate</div>
+          </div>
+          <button class="icon-btn plain" id="btn-month-info" title="Monats-Insights">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </button>
+        </div>
+        <div class="chart" id="fin-chart"></div>
+        <div class="chart-x" id="fin-chart-x"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Vermögensverlauf</h2>
+        <div class="desc">Konten + Depot</div>
+        <div id="fin-networth"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+          <h2>Abo-Radar</h2>
+          <span class="badge gray" id="sub-total" style="display:none"></span>
+        </div>
+        <div id="fin-subs"><div class="empty">Noch keine Abos erkannt. Dafür braucht es mindestens zwei Zahlungen im gleichen Rhythmus.</div></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Letzte Einkäufe</h2>
+        <div id="fin-recent"><div class="empty">Noch keine Ausgaben erfasst.</div></div>
+        <div class="fin-form">
+          <input id="exp-amount" placeholder="Betrag €" inputmode="decimal" style="max-width:100px">
+          <input id="exp-merchant" placeholder="Händler / Zweck">
+          <button class="btn-black" id="btn-add-exp">Erfassen</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Konten &amp; Wallets</h2>
+        <div id="fin-accounts"><div class="empty">Noch keine Konten. Unten hinzufügen.</div></div>
+        <div class="fin-form">
+          <input id="acc-name" placeholder="Name (z.B. DKB, PayPal)">
+          <select id="acc-kind">
+            <option value="konto">Konto</option>
+            <option value="wallet">Wallet</option>
+            <option value="cash">Bargeld</option>
+          </select>
+          <input id="acc-balance" placeholder="Stand €" inputmode="decimal" style="max-width:100px">
+          <button class="btn-black" id="btn-add-acc">Hinzufügen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+          <h2>Budgets</h2>
+        </div>
+        <div id="fin-budgets"><div class="empty">Noch keine Budgets. Unten ein Monatslimit setzen.</div></div>
+        <div class="fin-form">
+          <select id="bud-cat"></select>
+          <input id="bud-amount" placeholder="Limit € (0 = löschen)" inputmode="decimal" style="max-width:150px">
+          <button class="btn-black" id="btn-set-budget">Setzen</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Sparziele</h2>
+        <div id="fin-goals"><div class="empty">Noch kein Sparziel. Unten anlegen.</div></div>
+        <div class="fin-form">
+          <input id="goal-title" placeholder="Ziel (z.B. MacBook)">
+          <input id="goal-target" placeholder="Zielbetrag €" inputmode="decimal" style="max-width:130px">
+          <button class="btn-black" id="btn-add-goal">Anlegen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:0">
+      <div class="card">
+        <h2>Offene Rechnungen</h2>
+        <div id="fin-invoices"><div class="empty">Keine offenen Rechnungen.</div></div>
+      </div>
+      <div class="card">
+        <h2>Einnahmen</h2>
+        <div class="desc">Diesen Monat</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+          <span style="font-size:26px;font-weight:800" id="fin-inc-month">0&nbsp;€</span>
+          <span class="badge green" id="fin-sparquote" style="display:none"></span>
+        </div>
+        <div class="fin-form">
+          <input id="inc-amount" placeholder="Einnahme €" inputmode="decimal" style="max-width:110px">
+          <input id="inc-note" placeholder="z.B. Gehalt, Nebenjob">
+          <button class="btn-black" id="btn-add-inc">Erfassen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+        <h2>Depot: Aktien, ETFs und Krypto</h2>
+      </div>
+      <div id="fin-holdings"><div class="empty">Noch keine Positionen. Symbol unten eintragen, z.B. AAPL, SAP.DE oder BTC-EUR.</div></div>
+      <div class="fin-form">
+        <input id="hold-symbol" placeholder="Symbol (AAPL, SAP.DE, BTC-EUR)" style="max-width:220px">
+        <input id="hold-qty" placeholder="Stück" inputmode="decimal" style="max-width:90px">
+        <input id="hold-buy" placeholder="Kaufkurs € (optional)" inputmode="decimal" style="max-width:150px">
+        <button class="btn-black" id="btn-add-hold">Hinzufügen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KALENDER ============ -->
+  <section class="view page" id="view-kalender">
+    <div class="h1-row">
+      <h1>Kalender</h1>
+      <button class="btn-line" id="btn-cal-reload">Aktualisieren</button>
+    </div>
+    <div class="card">
+      <div class="cal-head">
+        <div class="chips">
+          <button class="chip sm" data-cv="monat">Monat</button>
+          <button class="chip sm" data-cv="woche">Woche</button>
+          <button class="chip sm" data-cv="tag">Tag</button>
+        </div>
+        <span id="cal-label"></span>
+        <button class="icon-btn plain" id="cal-prev" title="Zurück">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="icon-btn plain" id="cal-next" title="Weiter">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="icon-btn plain" id="cal-add" title="Termin anlegen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div id="cal-grid"><div class="empty">Lade Termine …</div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div>
+          <h2>Event-Vorschläge</h2>
+        </div>
+        <button class="btn-line" id="btn-scan-events">Events scannen</button>
+      </div>
+      <div id="event-list" style="margin-top:6px"><div class="empty">Keine offenen Event-Vorschläge.</div></div>
+    </div>
+  </section>
+
+  <!-- ============ IMPLEMENTIERUNG ============ -->
+  <section class="view page" id="view-implement">
+    <h1>Implementierung</h1>
+
+    <div class="section-title">Prozesse</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="desc" style="margin:0">Emil fragt jede Anbindung wirklich an und zeigt dir, was gerade nicht läuft.</div>
+        <button class="btn-black" id="btn-check-all" style="flex-shrink:0">Prozesse überprüfen</button>
+      </div>
+      <div id="check-report" style="display:none;margin-top:15px"></div>
+    </div>
+
+    <div class="section-title">Workflows</div>
+    <div class="wf-grid">
+      <div class="wf">
+        <div class="head"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><path d="m4.9 6.9 2.1 2.1"/><path d="M2 14h3"/><path d="M19 14h3"/><path d="m17 9 2.1-2.1"/><path d="M6 18h12"/><path d="M8 22h8"/><path d="M17 14a5 5 0 0 0-10 0"/></svg></span><span class="t">Morgen-Briefing</span><button class="switch" data-toggle="briefing_enabled"></button></div>
+        <div class="h">Dein Morgen-Überblick als Nachricht. Welche Inhalte drinstehen und wann es kommt: Tab „Anpassen“.</div>
+      </div>
+      <div class="wf">
+        <div class="head"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span><span class="t">E-Mail-Wächter</span><button class="switch" data-toggle="wf_email_watch"></button></div>
+        <div class="h">Prüft alle 5 Minuten Gmail + web.de auf Termine, trägt sie in den Kalender ein und meldet sich kurz.</div>
+      </div>
+      <div class="wf">
+        <div class="head"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="m3 6 1 1 2-2"/><path d="m3 12 1 1 2-2"/><path d="m3 18 1 1 2-2"/></svg></span><span class="t">Task-Manager</span><button class="switch" data-toggle="manager_enabled"></button></div>
+        <div class="h">Macht täglich aus To-dos und Notizen konkrete Task-Vorschläge und schickt dir eine Zusammenfassung.</div>
+      </div>
+      <div class="wf">
+        <div class="head"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.3 9 5.2"/><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg></span><span class="t">Paket-Radar</span><button class="switch" data-toggle="wf_parcels"></button></div>
+        <div class="h">Findet Sendungsnummern in deinen Mails und meldet per WhatsApp, wenn sich am Status etwas tut.</div>
+        <div class="extra">
+          <div id="parcel-list"><div class="empty">Gerade ist nichts unterwegs.</div></div>
+        </div>
+      </div>
+      <div class="wf">
+        <div class="head"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span><span class="t">Luma-Anmeldungen</span><button class="switch" data-toggle="luma_sync_enabled"></button></div>
+        <div class="h">Holt Events, für die du angemeldet bist, automatisch in deinen Kalender. Schlägt der Scout etwas vor und du sagst Ja, meldet Emil dich an.</div>
+        <div class="extra">
+          <input type="text" id="f-luma-ical" class="mono" placeholder="Deine Abo-URL aus Luma: Settings, Calendar Sync">
+          <div class="btn-row" style="margin-top:7px">
+            <button class="btn-line" id="btn-save-ical">Speichern</button>
+            <button class="btn-line" id="btn-luma-sync">Jetzt abgleichen</button>
+          </div>
+          <div class="h" id="luma-state" style="margin-top:7px"></div>
+        </div>
+      </div>
+      <div class="wf">
+        <div class="head"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><circle cx="12" cy="16" r="2"/></svg></span><span class="t">Event-Scout (Luma)</span><button class="switch" data-toggle="event_scout_enabled"></button></div>
+        <div class="h">Scannt deine Event-Quellen, bewertet, ob ein Event zu dir passt, und legt Treffer als Task mit Link an.</div>
+        <div class="extra">
+          <textarea id="f-luma" class="mono" style="min-height:58px" placeholder="Event-Quellen, eine URL pro Zeile (Luma-Kalender oder .ics)"></textarea>
+          <button class="btn-line" style="margin-top:7px" id="btn-save-luma">Quellen speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Beliebte Workflows an- und ausschalten</div>
+    <div class="tpl-grid" id="tpl-grid"></div>
+
+    <div class="section-title">Eigene Regeln</div>
+    <div class="card">
+      <div id="rule-list"></div>
+      <div class="rule-form">
+        <input type="text" id="rule-name" placeholder="Name (optional)">
+        <input type="text" id="rule-trigger" placeholder="Wenn …">
+        <input type="text" id="rule-action" class="full" placeholder="Dann …">
+        <div class="full"><button class="btn-black" id="btn-add-rule">Regel hinzufügen</button></div>
+      </div>
+    </div>
+
+    <div class="section-title">Apps und Integrationen, antippen zum Einrichten</div>
+    <div class="app-grid" id="app-grid"></div>
+  </section>
+
+  <!-- ============ ANPASSEN ============ -->
+  <section class="view page" id="view-custom">
+    <h1>Anpassen</h1>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Persona</h2>
+        <div class="desc">Wie sich Emil gibt. Gilt ab der nächsten Nachricht auf WhatsApp.</div>
+        <div class="field">
+          <label for="f-name">Name des Agenten</label>
+          <input type="text" id="f-name" placeholder="z.B. Emil (leer = kein Name)">
+        </div>
+        <div class="field">
+          <label>Ton</label>
+          <div class="chips" id="f-tone">
+            <button type="button" class="chip" data-val="freundlich">Freundlich &amp; locker</button>
+            <button type="button" class="chip" data-val="knapp">Knapp &amp; professionell</button>
+            <button type="button" class="chip" data-val="ausfuehrlich">Ausführlich</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Antwortlänge</label>
+          <div class="chips" id="f-length">
+            <button type="button" class="chip" data-val="kurz">Kurz</button>
+            <button type="button" class="chip" data-val="mittel">Mittel</button>
+            <button type="button" class="chip" data-val="lang">Lang</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="switch-row">
+            <span class="label">Emojis in Antworten</span>
+            <button type="button" class="switch" id="f-emojis"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Eigene Anweisungen</h2>
+        <div class="desc">Freitext, der Emil bei jeder Nachricht mitgegeben wird. Regeln hier haben Vorrang.</div>
+        <div class="field">
+          <textarea id="f-instructions" style="min-height:168px" placeholder="z.B.:
+Duze mich und nenn mich beim Vornamen.
+Termine immer mit Datum UND Wochentag bestätigen.
+Bei E-Mail-Zusammenfassungen max. 3 Bullet Points."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Morgen-Briefing</h2>
+        <div class="desc">Dein täglicher Überblick. Was drinsteht und wie lang es wird, entscheidest du hier. Leere Sektionen lässt Emil automatisch weg.</div>
+        <div class="field">
+          <div class="switch-row">
+            <span class="label">Morgens automatisch schicken</span>
+            <button type="button" class="switch" data-toggle-local="briefing_enabled"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Uhrzeit</label>
+          <div class="stepper">
+            <button type="button" id="brief-minus">−</button>
+            <span class="num" id="brief-num">8:00</span>
+            <button type="button" id="brief-plus">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Länge</label>
+          <div class="chips" id="f-brief-detail">
+            <button type="button" class="chip" data-val="ultrakurz">Ultrakurz</button>
+            <button type="button" class="chip" data-val="kompakt">Kompakt</button>
+            <button type="button" class="chip" data-val="ausfuehrlich">Ausführlich</button>
+          </div>
+          <div class="desc" id="brief-detail-hint"></div>
+        </div>
+        <div class="field btn-row">
+          <button type="button" class="btn-line" id="brief-more">Inhalte anpassen</button>
+          <button type="button" class="btn-line" id="brief-preview">Vorschau ansehen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <h2>Dein Manager</h2>
+          <button class="link" id="iv-start2">Interview starten</button>
+        </div>
+        <div class="desc">Wie eigenständig Emil handeln darf und wer du bist, damit Tasks und Events wirklich passen.</div>
+        <div class="field">
+          <label>Autonomie</label>
+          <div class="chips" id="f-autonomy">
+            <button type="button" class="chip" data-val="ask">Erst fragen</button>
+            <button type="button" class="chip" data-val="auto">Eigenständig handeln</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-interests">Über dich (füllt das Interview automatisch)</label>
+          <textarea id="f-interests" style="min-height:132px" placeholder="z.B.: Student in Berlin, arbeitet nebenbei an einem eigenen Projekt, interessiert an KI, Design, Meetups …"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Modelle</h2>
+        <div class="desc">Leer lassen = Standard aus der .env.</div>
+        <div class="field">
+          <label for="f-orch">Orchestrator-Modell</label>
+          <input type="text" id="f-orch" class="mono" placeholder="">
+        </div>
+        <div class="field">
+          <label for="f-agent">Spezialisten-Modell</label>
+          <input type="text" id="f-agent" class="mono" placeholder="">
+        </div>
+      </div>
+      <div class="card">
+        <h2>Gedächtnis</h2>
+        <div class="desc">Wie viele vergangene Nachrichten Emil als Kontext mitliest.</div>
+        <div class="field">
+          <label>Nachrichten im Kontext</label>
+          <div class="stepper">
+            <button type="button" id="mem-minus">−</button>
+            <span class="num" id="mem-num">12</span>
+            <button type="button" id="mem-plus">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h2>Dein Setup</h2>
+      <div class="desc">Überblick über die aktuelle Konfiguration.</div>
+      <div id="usage-list"></div>
+    </div>
+
+    <div class="savebar">
+      <button class="btn-black" id="save-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Speichern
+      </button>
+      <span id="save-state">Änderungen gelten sofort, kein Neustart nötig.</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ Modals ============ -->
+<div class="overlay" id="app-overlay">
+  <div class="modal">
+    <h3 id="am-title"></h3>
+    <div class="sub" id="am-desc"></div>
+    <ol id="am-how" style="display:none;margin:12px 0 0 18px;font-size:12.5px;line-height:1.7;color:var(--ink)"></ol>
+    <div id="am-hook" style="display:none;margin-top:11px">
+      <label style="font-size:13px;font-weight:600">Adresse für den Kurzbefehl</label>
+      <div style="display:flex;gap:7px;margin-top:5px">
+        <input type="text" id="am-hook-url" class="mono" readonly>
+        <button class="btn-line" id="am-hook-copy">Kopieren</button>
+      </div>
+    </div>
+    <div id="am-fields"></div>
+    <div class="envbox" id="am-env" style="display:none"></div>
+    <div id="am-check-out" style="display:none;margin-top:11px;font-size:12.5px;line-height:1.6;
+         border-radius:10px;padding:10px 12px;background:var(--hover)"></div>
+    <div class="m-foot">
+      <button class="btn-line" id="am-check" style="display:none">Verbindung testen</button>
+      <button class="btn-black" id="am-save">Speichern</button>
+      <span id="am-state" style="font-size:12.5px;color:var(--muted)"></span>
+      <button class="btn-line m-close" data-close="app-overlay">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ed-overlay">
+  <div class="modal">
+    <h3>Bearbeiten</h3>
+    <div class="field">
+      <label for="ed-text">Text</label>
+      <input type="text" id="ed-text">
+    </div>
+    <div class="field">
+      <label for="ed-cat">Kategorie</label>
+      <select id="ed-cat"></select>
+    </div>
+    <div class="m-foot">
+      <button class="btn-line" data-close="ed-overlay">Schließen</button>
+      <button class="btn-black" id="ed-save" style="margin-left:auto">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="cal-overlay">
+  <div class="modal">
+    <h3>Termin anlegen</h3>
+    <div class="field">
+      <label for="ce-title">Titel</label>
+      <input type="text" id="ce-title" placeholder="z.B. Treffen mit Anne">
+    </div>
+    <div style="display:flex;gap:10px">
+      <div class="field" style="flex:1.2">
+        <label for="ce-date">Datum</label>
+        <input type="date" id="ce-date">
+      </div>
+      <div class="field" style="flex:1">
+        <label for="ce-time">Von</label>
+        <input type="time" id="ce-time" value="09:00">
+      </div>
+      <div class="field" style="flex:1">
+        <label for="ce-end">Bis</label>
+        <input type="time" id="ce-end" value="10:00">
+      </div>
+    </div>
+    <div class="field">
+      <label for="ce-location">Ort (optional)</label>
+      <input type="text" id="ce-location" placeholder="z.B. Merantix AI Campus">
+    </div>
+    <div class="m-foot">
+      <button class="btn-line" data-close="cal-overlay">Schließen</button>
+      <span id="ce-state" style="font-size:12.5px;color:var(--muted)"></span>
+      <button class="btn-black" id="ce-save" style="margin-left:auto">Anlegen</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="mi-overlay">
+  <div class="modal">
+    <h3 id="mi-title"></h3>
+    <div class="sub" id="mi-sub"></div>
+    <div id="mi-body" style="margin-top:10px"></div>
+    <div class="m-foot">
+      <button class="btn-line m-close" data-close="mi-overlay">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="exp-overlay">
+  <div class="modal">
+    <h3 id="xm-title"></h3>
+    <div class="sub" id="xm-sub"></div>
+    <div id="xm-amount"></div>
+    <div class="field">
+      <label for="xm-merchant">Händler / Zweck</label>
+      <input type="text" id="xm-merchant" placeholder="z.B. REWE">
+    </div>
+    <div class="field">
+      <label for="xm-cat">Kategorie</label>
+      <select id="xm-cat"></select>
+    </div>
+    <div class="field">
+      <label for="xm-note">Notiz</label>
+      <input type="text" id="xm-note" placeholder="z.B. Wocheneinkauf">
+    </div>
+    <div class="envbox" id="xm-stats" style="display:none"></div>
+    <div class="m-foot">
+      <button class="btn-black" id="xm-save">Speichern</button>
+      <span id="xm-state" style="font-size:12.5px;color:var(--muted)"></span>
+      <button class="btn-line m-close" data-close="exp-overlay">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="brief-overlay">
+  <div class="modal">
+    <h3>Briefing-Inhalte</h3>
+    <div class="sub">Was drinsteht und wie viel je Bereich. Leere Bereiche lässt Emil weg.</div>
+    <div style="margin-top:10px">
+    <div class="field">
+      <label>Inhalte</label>
+      <div class="switch-row">
+        <span class="label">Termine</span>
+        <button type="button" class="switch" data-toggle-local="briefing_calendar"></button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Neue E-Mails</span>
+        <button type="button" class="switch" data-toggle-local="briefing_emails"></button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Offene To-dos</span>
+        <button type="button" class="switch" data-toggle-local="briefing_todos"></button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Tasks vom Manager</span>
+        <button type="button" class="switch" data-toggle-local="briefing_tasks"></button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Pakete unterwegs</span>
+        <button type="button" class="switch" data-toggle-local="briefing_parcels"></button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Fällige Rechnungen</span>
+        <button type="button" class="switch" data-toggle-local="briefing_invoices"></button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Begrüßung voranstellen</span>
+        <button type="button" class="switch" data-toggle-local="briefing_greeting"></button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Termine über</label>
+      <div class="stepper">
+        <button type="button" id="cald-minus">−</button>
+        <span class="num" id="cald-num">2 Tage</span>
+        <button type="button" id="cald-plus">+</button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Ort mit anzeigen</span>
+        <button type="button" class="switch" data-toggle-local="briefing_cal_location"></button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Mails maximal</label>
+      <div class="stepper">
+        <button type="button" id="mailmax-minus">−</button>
+        <span class="num" id="mailmax-num">3</span>
+        <button type="button" id="mailmax-plus">+</button>
+      </div>
+      <div class="switch-row">
+        <span class="label">Newsletter und Belege rausfiltern</span>
+        <button type="button" class="switch" data-toggle-local="briefing_mail_filter"></button>
+      </div>
+    </div>
+    <div class="field">
+      <label>To-dos maximal</label>
+      <div class="stepper">
+        <button type="button" id="todomax-minus">−</button>
+        <span class="num" id="todomax-num">3</span>
+        <button type="button" id="todomax-plus">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Tasks maximal</label>
+      <div class="stepper">
+        <button type="button" id="taskmax-minus">−</button>
+        <span class="num" id="taskmax-num">3</span>
+        <button type="button" id="taskmax-plus">+</button>
+      </div>
+    </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn-black" id="brief-modal-save">Speichern</button>
+      <button class="btn-line m-close" data-close="brief-overlay">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="prev-overlay">
+  <div class="modal">
+    <h3>Vorschau</h3>
+    <div class="sub">Beispieldaten, ruft weder Kalender noch Postfach ab.</div>
+    <pre id="brief-preview-out" style="white-space:pre-wrap;background:#f7f7f5;border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:12px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace"></pre>
+    <div class="m-foot">
+      <button class="btn-line m-close" data-close="prev-overlay">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="iv-overlay">
+  <div class="modal">
+    <h3>Emil lernt dich kennen</h3>
+    <div class="sub">Beantworte so viel du magst. Emil verdichtet daraus seinen Kontext über dich (und legt ihn in Obsidian ab, falls verbunden).</div>
+    <div id="iv-body">
+      <div class="iv-q" id="iv-q"></div>
+      <textarea id="iv-a" placeholder="Deine Antwort … (leer lassen = überspringen)"></textarea>
+      <div class="iv-progress"><div class="fill" id="iv-fill" style="width:0%"></div></div>
+    </div>
+    <div id="iv-result" style="display:none">
+      <div class="iv-q">Das hat Emil über dich gelernt:</div>
+      <div class="envbox" id="iv-profile" style="margin-top:0"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn-line" id="iv-back">Zurück</button>
+      <button class="btn-black" id="iv-next">Weiter</button>
+      <span id="iv-step" style="font-size:12.5px;color:var(--muted)"></span>
+      <button class="btn-line m-close" data-close="iv-overlay">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  async function api(path, opts) {
+    const res = await fetch(path, opts);
+    if (res.status === 401) { location.href = "/login"; throw new Error("401"); }
+    return res;
+  }
+  const post = (path, body) => api(path, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const TRASH_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+  const INFO_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+  const PENCIL_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+
+  // ---------- Kategorien (müssen zu db/store.py passen) ----------
+  // Eigene Kategorien: hier anpassen, CAT_COLORS entsprechend erweitern.
+  const CATS = ["Allgemeines", "Arbeit", "Emil", "Schule", "Projekte", "Portfolio", "Finanzen", "Privat"];
+  const CAT_COLORS = { Allgemeines: "#a5a5a0", Arbeit: "#0b996e", Emil: "#5f5cd6", Schule: "#d97706",
+    Projekte: "#a5a3ef", Portfolio: "#a84a93", Finanzen: "#0c5132", Privat: "#6f6f6c" };
+  const EXP_CATS = ["Lebensmittel", "Restaurants & Cafés", "Auto & Transport",
+    "Abos & Digital", "Shopping", "Freizeit", "Sonstiges"];
+  const EXP_COLORS = { "Lebensmittel": "#0b996e", "Restaurants & Cafés": "#d97706",
+    "Auto & Transport": "#5f5cd6", "Abos & Digital": "#a5a3ef", "Shopping": "#b91c1c",
+    "Freizeit": "#a84a93", "Sonstiges": "#6f6f6c" };
+
+  const eur = n => n == null ? "…"
+    : n.toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: n >= 1000 ? 0 : 2 });
+  const num = s => { const v = parseFloat(String(s).trim().replace(",", ".")); return isFinite(v) ? v : null; };
+
+  function catSelect(current, list) {
+    const fallback = list === CATS ? "Allgemeines" : "Sonstiges";
+    const cur = list.includes(current) ? current : fallback;
+    return '<select class="cat-select">' + list.map(c =>
+      '<option' + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select>";
+  }
+
+  document.querySelectorAll("[data-close]").forEach(b =>
+    b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
+  // Klick neben das Fenster und Escape schließen ebenfalls
+  document.querySelectorAll(".overlay").forEach(ov =>
+    ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); }));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(ov => ov.classList.remove("open"));
+  });
+
+  // ---------- Navigation ----------
+  function showView(name) {
+    if (!document.getElementById("view-" + name)) name = "home";
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  }
+  document.querySelectorAll(".nav-item").forEach(btn =>
+    btn.addEventListener("click", () => { location.hash = btn.dataset.view; showView(btn.dataset.view); }));
+
+  // Mobile: Burger öffnet die Sidebar als Schublade, Klick daneben oder
+  // auf einen Menüpunkt schließt sie wieder
+  const closeNav = () => document.body.classList.remove("nav-open");
+  $("burger").addEventListener("click", () => document.body.classList.toggle("nav-open"));
+  $("backdrop").addEventListener("click", closeNav);
+  document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", closeNav));
+  document.querySelectorAll("[data-goto]").forEach(el =>
+    el.addEventListener("click", () => { location.hash = el.dataset.goto; showView(el.dataset.goto); }));
+  window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
+  if (location.hash) showView(location.hash.slice(1));
+
+  // ---------- State ----------
+  const state = {
+    tone: "freundlich", reply_length: "kurz", use_emojis: true, history_limit: 12,
+    orchestrator_model: "", agent_model: "",
+    briefing_enabled: true, briefing_hour: 8,
+    briefing_calendar: true, briefing_emails: true, briefing_todos: false, briefing_invoices: true,
+    briefing_detail: "kompakt", briefing_greeting: true, briefing_cal_days: 2,
+    briefing_cal_location: false, briefing_mail_max: 3, briefing_mail_filter: true,
+    briefing_todo_max: 3, briefing_tasks: false, briefing_task_max: 3, briefing_parcels: true,
+    wf_email_watch: true, wf_parcels: true, manager_enabled: true, event_scout_enabled: false,
+    luma_sync_enabled: true, luma_ical_url: "", luma_sync_hours: 3,
+    manager_autonomy: "ask", interests: "", luma_urls: "", workflows: [],
+    assistant_name: "", custom_instructions: "", integrations: {},
+  };
+  let statusData = null;
+
+  const SOURCE_LABEL = { whatsapp: "WhatsApp", dashboard: "Test" };
+
+  // ---------- Statistiken ----------
+  const tip = $("tip");
+  const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+
+  function renderChart(perDay) {
+    const byDay = Object.fromEntries(perDay.map(r => [r.day, r.n]));
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+                  String(d.getDate()).padStart(2, "0");
+      days.push({ key, wd: WD[d.getDay()], date: d.toLocaleDateString("de-DE"), n: byDay[key] || 0 });
+    }
+    const max = Math.max(1, ...days.map(d => d.n));
+    $("chart").innerHTML = days.map((d, i) =>
+      '<div class="bar-col" data-i="' + i + '">' +
+      (d.n === max && d.n > 0 ? '<span class="top-val">' + d.n + "</span>" : "") +
+      '<div class="bar" style="height:' + Math.round((d.n / max) * 100) + '%"></div></div>').join("");
+    $("chart-x").innerHTML = days.map(d => "<span>" + d.wd + "</span>").join("");
+    document.querySelectorAll(".bar-col").forEach(col => {
+      const d = days[+col.dataset.i];
+      col.addEventListener("mousemove", ev => {
+        tip.textContent = d.wd + " " + d.date + ": " + d.n + " Nachrichten";
+        tip.style.display = "block";
+        tip.style.left = (ev.clientX + 12) + "px"; tip.style.top = (ev.clientY - 34) + "px";
+      });
+      col.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    });
+  }
+
+  function renderSources(perSource) {
+    const rows = perSource.filter(r => r.source !== "telegram");
+    const max = Math.max(1, ...rows.map(r => r.n));
+    $("src-list").innerHTML = rows.map(r =>
+      '<div class="src-row"><span class="name">' + esc(SOURCE_LABEL[r.source] || r.source) + "</span>" +
+      '<div class="track"><div class="fill" style="width:' + Math.round((r.n / max) * 100) + '%"></div></div>' +
+      '<span class="n">' + r.n + "</span></div>").join("") || '<div class="empty">Noch keine Daten.</div>';
+  }
+
+  async function loadStats() {
+    try {
+      const s = await (await api("/api/stats")).json();
+      $("stat-today").textContent = s.today;
+      $("stat-total").textContent = s.total;
+      $("stat-todos").textContent = s.todos_open;
+      $("stat-tasks").textContent = s.tasks_open;
+      $("count-todos").textContent = s.todos_open;
+      $("count-tasks").textContent = s.tasks_open;
+      renderChart(s.per_day); renderSources(s.per_source);
+    } catch (e) { /* später erneut */ }
+  }
+
+  // ---------- Startseite ----------
+  function renderBanners() {
+    if (statusData) {
+      const open = statusData.permissions.filter(p => !p.ok);
+      $("perm-banner").style.display = open.length ? "flex" : "none";
+      if (open.length) $("perm-banner-text").textContent =
+        open.map(p => p.label).join(", ") + ". Details in der .env (siehe README).";
+    }
+    $("iv-banner").style.display = (state.interests || "").trim() ? "none" : "flex";
+  }
+
+  function renderUsage() {
+    if (!statusData) return;
+    const memPct = Math.round((state.history_limit / 50) * 100);
+    $("usage-list").innerHTML =
+      '<div class="usage-row"><div class="top"><span class="name">Orchestrator</span><span class="val">' +
+      esc(state.orchestrator_model || statusData.orchestrator_model) + "</span></div></div>" +
+      '<div class="usage-row"><div class="top"><span class="name">Spezialisten</span><span class="val">' +
+      esc(state.agent_model || statusData.agent_model) + "</span></div></div>" +
+      '<div class="usage-row"><div class="top"><span class="name">Gedächtnis</span><span class="val">' +
+      state.history_limit + ' von 50</span></div><div class="bar-h"><div class="fill" style="width:' + memPct + '%"></div></div></div>' +
+      '<div class="usage-row"><div class="top"><span class="name">Briefing</span><span class="val">' +
+      (state.briefing_enabled ? "täglich " + state.briefing_hour + ":00" : "aus") + "</span></div></div>" +
+      '<div class="usage-row"><div class="top"><span class="name">Manager</span><span class="val">' +
+      (state.manager_enabled ? (state.manager_autonomy === "auto" ? "eigenständig" : "fragt erst") : "aus") + "</span></div></div>" +
+      '<div class="usage-row"><div class="top"><span class="name">Profil</span><span class="val">' +
+      ((state.interests || "").trim() ? "vorhanden" : "fehlt, Interview machen") + "</span></div></div>";
+  }
+
+  async function loadStatus() {
+    try { statusData = await (await api("/api/status")).json(); } catch (e) { return; }
+    const foot = $("side-foot");
+    foot.classList.toggle("live", statusData.mode === "bot");
+    $("mode-text").textContent = statusData.mode === "bot" ? "Emil läuft" : "Standalone";
+    // Name kommt aus OWNER_NAME in der .env; ohne Eintrag bleibt es bei "Hallo"
+    $("greeting").textContent = statusData.owner_name ? "Hallo " + statusData.owner_name : "Hallo";
+    $("f-orch").placeholder = statusData.orchestrator_model + " (Standard)";
+    $("f-agent").placeholder = statusData.agent_model + " (Standard)";
+    renderBanners(); renderUsage(); renderApps();
+  }
+
+  // ---------- Tasks ----------
+  // Nur echte Web-URLs verlinken, Task-URLs kommen aus externen Quellen (Event-Scout)
+  const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+  function taskRow(t) {
+    return '<div class="task" data-id="' + t.id + '">' +
+      '<div class="body"><div class="t">' + esc(t.title) + "</div>" +
+      '<div class="why" style="display:none">' + (t.why ? esc(t.why) + "<br>" : "") +
+      '<span style="display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--muted)">' +
+      '<span class="cat-dot" style="background:' + CAT_COLORS[normCat(t.category)] + '"></span>' +
+      esc(normCat(t.category)) + "</span></div>" +
+      '<div class="row2">' +
+      '<button class="icon-btn plain" data-ed title="Bearbeiten">' + PENCIL_SVG + "</button>" +
+      '<button class="icon-btn plain" data-why title="Details">' + INFO_SVG + "</button>" +
+      (safeUrl(t.url) ? ' <a class="link" href="' + esc(safeUrl(t.url)) + '" target="_blank" rel="noopener">Zum Event</a>' : "") +
+      "</div></div><div class=\"acts\">" +
+      '<button class="icon-btn ok" data-act="done" title="Erledigt">' + CHECK_SVG + "</button>" +
+      '<button class="icon-btn" data-act="dismissed" title="Verwerfen">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      "</button></div></div>";
+  }
+
+  // Daten für die Gruppen-Übersicht im To-dos-Tab (To-dos + Tasks je Kategorie)
+  let allTodos = [], allTasks = [], grpFilter = null;
+  const normCat = c => CATS.includes(c) ? c : "Allgemeines";
+
+  // Nach Kategorie gruppieren, Reihenfolge wie in CATS, leere Gruppen fallen weg
+  function groupByCategory(items) {
+    const groups = {};
+    items.forEach(it => {
+      const c = normCat(it.category);
+      (groups[c] = groups[c] || []).push(it);
+    });
+    return CATS.filter(c => groups[c]).map(c => ({ cat: c, items: groups[c] }));
+  }
+
+  const catHead = g => '<div class="cat-head"><span class="cat-dot" style="background:' +
+    CAT_COLORS[g.cat] + '"></span>' + esc(g.cat) + ' <span class="n">' + g.items.length + "</span></div>";
+
+  // Events (Event-Scout) leben im Kalender-Tab, nicht zwischen den Tasks
+  let allEvents = [];
+
+  // „(2026-07-30 16:00 UTC)" aus dem Titel ziehen und als lokale Zeit anzeigen
+  function evMeta(title) {
+    const name = title.replace(/^Event:\s*/i, "");
+    const m = name.match(/\s*\((\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2})?\s*UTC\)\s*$/i);
+    if (!m) return { name, when: "" };
+    const d = new Date(m[1] + "T" + m[2] + ":00Z");
+    return {
+      name: name.slice(0, m.index).trim(),
+      when: d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) +
+        " · " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr",
+    };
+  }
+
+  function renderEvents() {
+    $("event-list").innerHTML = allEvents.length ? allEvents.map(t => {
+      const meta = evMeta(t.title);
+      return '<div class="task" data-id="' + t.id + '">' +
+      '<div class="body"><div class="t">' + esc(meta.name) + "</div>" +
+      (t.why ? '<div class="why">' + esc(t.why) + "</div>" : "") +
+      '<div class="row2">' +
+      (meta.when ? '<span class="badge green">' + esc(meta.when) + "</span>" : "") +
+      (safeUrl(t.url) ? '<a class="link" href="' + esc(safeUrl(t.url)) + '" target="_blank" rel="noopener">Zum Event</a>' : "") +
+      "</div></div><div class=\"acts\">" +
+      '<button class="icon-btn ok" data-act="done" title="War ich / erledigt">' + CHECK_SVG + "</button>" +
+      '<button class="icon-btn" data-act="dismissed" title="Kein Interesse">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      "</button></div></div>";
+    }).join("")
+      : '<div class="empty">Keine offenen Event-Vorschläge.</div>';
+    $("event-list").querySelectorAll(".icon-btn").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        await post("/api/tasks/" + btn.closest(".task").dataset.id, { status: btn.dataset.act });
+        loadTasks();
+      }));
+  }
+
+  async function loadTasks() {
+    try {
+      const data = await (await api("/api/tasks?status=open")).json();
+      const tasks = data.tasks.filter(t => t.kind !== "event");
+      allEvents = data.tasks.filter(t => t.kind === "event");
+      $("task-list").innerHTML = tasks.length
+        ? groupByCategory(tasks).map(g => catHead(g) + g.items.map(taskRow).join("")).join("")
+        : '<div class="empty">Noch keine Tasks. Lass den Manager laufen, er macht aus deinen To-dos konkrete Schritte.</div>';
+      $("count-tasks").textContent = tasks.length;
+      $("home-tasks").innerHTML = tasks.slice(0, 3).map(t =>
+        '<div class="mini"><span class="cat-dot" style="margin-top:6px;background:' +
+        (CAT_COLORS[t.category] || CAT_COLORS.Allgemeines) + '"></span><div><div class="t">' + esc(t.title) +
+        "</div></div></div>").join("")
+        || '<div class="empty">Noch keine Tasks. „Manager laufen lassen“ im Tasks-Tab.</div>';
+      $("task-list").querySelectorAll("[data-act]").forEach(btn =>
+        btn.addEventListener("click", async () => {
+          await post("/api/tasks/" + btn.closest(".task").dataset.id, { status: btn.dataset.act });
+          loadTasks(); loadStats();
+        }));
+      $("task-list").querySelectorAll("[data-why]").forEach(btn =>
+        btn.addEventListener("click", () => {
+          const w = btn.closest(".task").querySelector(".why");
+          if (w) w.style.display = w.style.display === "none" ? "block" : "none";
+        }));
+      $("task-list").querySelectorAll("[data-ed]").forEach(btn =>
+        btn.addEventListener("click", () => {
+          const t = allTasks.find(x => x.id == btn.closest(".task").dataset.id);
+          if (t) openEditor("task", t);
+        }));
+      allTasks = tasks;
+      renderTabs(); renderGroupPanel(); renderTodoList(); renderEvents();
+    } catch (e) { /* später */ }
+  }
+
+  async function runManager(btn, path, doneMsg) {
+    const orig = btn.textContent;
+    btn.disabled = true; btn.textContent = "Denkt nach …";
+    try {
+      const data = await (await post(path)).json();
+      btn.textContent = (data.created && data.created.length)
+        ? data.created.length + " neue" : (data.error ? "Fehler" : doneMsg);
+      loadTasks(); loadStats();
+    } catch (e) { btn.textContent = "Fehler"; }
+    setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2500);
+  }
+  $("btn-run-manager").addEventListener("click", e => runManager(e.currentTarget, "/api/manager/tasks", "Nichts Neues"));
+  $("btn-scan-events").addEventListener("click", e => runManager(e.currentTarget, "/api/manager/events", "Keine Treffer"));
+  $("btn-todos-to-tasks").addEventListener("click", e => runManager(e.currentTarget, "/api/manager/tasks", "Nichts Neues"));
+
+  // ---------- To-dos ----------
+  const todoRow = t =>
+    '<div class="todo' + (t.done ? " done" : "") + '" data-id="' + t.id + '">' +
+    '<button class="circle" title="' + (t.done ? "Wieder öffnen" : "Abhaken") + '">' + CHECK_SVG + "</button>" +
+    '<span class="txt">' + esc(t.text) + "</span>" +
+    (t.done ? "" : '<button class="icon-btn plain" data-ed title="Bearbeiten">' + PENCIL_SVG + "</button>") + "</div>";
+
+  // Gruppen-Tabs: „Alle", dann Allgemeines, rechts davon die Projekt-Gruppen.
+  // Klick auf eine Gruppe öffnet das Gruppen-Menü (Statistik + Aktivitätskalender).
+  function renderTabs() {
+    const stats = {};
+    allTodos.filter(t => !t.done).forEach(t => {
+      const c = normCat(t.category); stats[c] = (stats[c] || 0) + 1;
+    });
+    allTasks.forEach(t => {
+      const c = normCat(t.category); stats[c] = (stats[c] || 0) + 1;
+    });
+    const keys = CATS.filter(c => stats[c] ||
+      allTodos.some(t => t.done && normCat(t.category) === c));
+    if (grpFilter && !keys.includes(grpFilter)) grpFilter = null;
+    $("grp-tabs").innerHTML =
+      '<button class="chip' + (grpFilter ? "" : " active") + '" data-cat="">Alle</button>' +
+      keys.map(c => '<button class="chip' + (grpFilter === c ? " active" : "") +
+        '" data-cat="' + esc(c) + '">' + esc(c) +
+        (stats[c] ? '<span class="n">' + stats[c] + "</span>" : "") + "</button>").join("");
+    $("grp-tabs").querySelectorAll(".chip").forEach(btn =>
+      btn.addEventListener("click", () => {
+        grpFilter = btn.dataset.cat || null;
+        renderTabs(); renderGroupPanel(); renderTodoList();
+      }));
+  }
+
+  // Gruppen-Menü: Kennzahlen + GitHub-Style-Aktivitätskalender
+  function renderGroupPanel() {
+    if (!grpFilter) { $("grp-panel").style.display = "none"; return; }
+    $("grp-panel").style.display = "block";
+    const todos = allTodos.filter(t => normCat(t.category) === grpFilter);
+    const open = todos.filter(t => !t.done);
+    const doneList = todos.filter(t => t.done);
+    const tasks = allTasks.filter(t => normCat(t.category) === grpFilter);
+    $("gp-open").textContent = open.length + tasks.length;
+    $("gp-done").textContent = doneList.length;
+    const created = todos.concat(tasks).map(t => t.created_ts).filter(Boolean);
+    if (created.length) {
+      const days = Math.max(0, Math.floor((Date.now() / 1000 - Math.min(...created)) / 86400));
+      $("gp-since").textContent = days === 0 ? "heute" : days + (days === 1 ? " Tag" : " Tagen");
+    } else {
+      $("gp-since").textContent = "…";
+    }
+    const done28 = doneList.filter(t => t.done_ts && t.done_ts > Date.now() / 1000 - 28 * 86400).length;
+    $("gp-rate").textContent = (done28 / 4).toLocaleString("de-DE", { maximumFractionDigits: 1 });
+    $("gp-title").textContent = grpFilter + ": Aktivität";
+    renderHeatmap(todos, tasks);
+  }
+
+  function renderHeatmap(todos, tasks) {
+    const counts = {};
+    const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+      "-" + String(d.getDate()).padStart(2, "0");
+    const bump = ts => { if (ts) { const k = dayKey(new Date(ts * 1000)); counts[k] = (counts[k] || 0) + 1; } };
+    todos.forEach(t => { bump(t.created_ts); bump(t.done_ts); });
+    tasks.forEach(t => bump(t.created_ts));
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const dow = (today.getDay() + 6) % 7;              // Mo = 0
+    const total = 19 * 7 + dow + 1;                    // 20 Wochen, Start am Montag
+    const lvl = n => n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4;
+    const cols = [];
+    let col = [], monthLabels = [], lastMonth = -1;
+    for (let i = total - 1; i >= 0; i--) {
+      const d = new Date(today); d.setDate(d.getDate() - i);
+      if (col.length === 0) {
+        const m = d.getMonth();
+        monthLabels.push(m !== lastMonth && d.getDate() <= 28 ? d.toLocaleDateString("de-DE", { month: "short" }) : "");
+        lastMonth = m !== lastMonth ? m : lastMonth;
+      }
+      const n = counts[dayKey(d)] || 0;
+      col.push('<span class="hm-cell l' + lvl(n) + '" data-d="' +
+        d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) +
+        '" data-n="' + n + '"></span>');
+      if (col.length === 7 || i === 0) { cols.push('<div class="hm-col">' + col.join("") + "</div>"); col = []; }
+    }
+    $("heatmap").innerHTML = '<div class="hm-wrap">' + cols.join("") + "</div>" +
+      '<div class="hm-months">' + monthLabels.map(m => '<span style="width:11px;overflow:visible;white-space:nowrap">' + m + "</span>").join("") + "</div>";
+    $("heatmap").querySelector(".hm-wrap").addEventListener("mousemove", ev => {
+      const c = ev.target.closest(".hm-cell");
+      if (!c) { tip.style.display = "none"; return; }
+      tip.textContent = c.dataset.d + ": " + c.dataset.n + (c.dataset.n === "1" ? " Aktivität" : " Aktivitäten");
+      tip.style.display = "block";
+      tip.style.left = (ev.clientX + 12) + "px"; tip.style.top = (ev.clientY - 34) + "px";
+    });
+    $("heatmap").querySelector(".hm-wrap").addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  }
+
+  function renderTodoList() {
+    const open = allTodos.filter(t => !t.done);
+    const done = allTodos.filter(t => t.done).slice(-5);
+    let html;
+    if (grpFilter) {
+      const os = open.filter(t => normCat(t.category) === grpFilter);
+      const ts = allTasks.filter(t => normCat(t.category) === grpFilter);
+      html = catHead({ cat: grpFilter, items: os }) +
+        (os.length ? os.map(todoRow).join("")
+          : '<div class="empty" style="padding:12px">Keine offenen To-dos in dieser Gruppe.</div>') +
+        (ts.length
+          ? '<div class="cat-head" style="margin-top:20px"><span class="cat-dot" style="background:' +
+            CAT_COLORS[grpFilter] + '"></span>Tasks dazu <span class="n">' + ts.length + "</span></div>" +
+            ts.map(taskRow).join("")
+          : "");
+    } else {
+      const openHtml = groupByCategory(open).map(g => catHead(g) + g.items.map(todoRow).join("")).join("");
+      const doneHtml = done.length
+        ? '<div class="cat-head"><span class="cat-dot" style="background:var(--faint)"></span>Erledigt</div>' +
+          done.map(todoRow).join("") : "";
+      html = openHtml + doneHtml;
+    }
+    $("todo-list").innerHTML = html
+      || '<div class="empty">Keine To-dos. Schreib Emil einfach „Merk dir: …“ oder leg hier eins an.</div>';
+    $("todo-list").querySelectorAll(".todo .circle").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const row = btn.closest(".todo");
+        const action = row.classList.contains("done") ? "reopen" : "done";
+        await post("/api/todos/" + row.dataset.id + "/" + action);
+        loadTodos(); loadStats();
+      }));
+    $("todo-list").querySelectorAll(".task [data-act]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        await post("/api/tasks/" + btn.closest(".task").dataset.id, { status: btn.dataset.act });
+        loadTasks(); loadStats();
+      }));
+    $("todo-list").querySelectorAll("[data-why]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        const w = btn.closest(".task").querySelector(".why");
+        if (w) w.style.display = w.style.display === "none" ? "block" : "none";
+      }));
+    $("todo-list").querySelectorAll("[data-ed]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        const task = btn.closest(".task");
+        if (task) {
+          const t = allTasks.find(x => x.id == task.dataset.id);
+          if (t) openEditor("task", t);
+        } else {
+          const t = allTodos.find(x => x.id == btn.closest(".todo").dataset.id);
+          if (t) openEditor("todo", t);
+        }
+      }));
+  }
+
+  let edKind = null, edId = null;
+  function openEditor(kind, item) {
+    edKind = kind; edId = item.id;
+    $("ed-text").value = kind === "todo" ? item.text : item.title;
+    $("ed-cat").innerHTML = CATS.map(c =>
+      "<option" + (c === normCat(item.category) ? " selected" : "") + ">" + esc(c) + "</option>").join("");
+    $("ed-overlay").classList.add("open");
+    $("ed-text").focus();
+  }
+  $("ed-save").addEventListener("click", async () => {
+    if (edId === null) return;
+    const body = edKind === "todo"
+      ? { text: $("ed-text").value, category: $("ed-cat").value }
+      : { title: $("ed-text").value, category: $("ed-cat").value };
+    await post("/api/" + (edKind === "todo" ? "todos" : "tasks") + "/" + edId + "/edit", body);
+    $("ed-overlay").classList.remove("open");
+    loadTodos(); loadTasks();
+  });
+
+  async function loadTodos() {
+    try {
+      const data = await (await api("/api/todos")).json();
+      allTodos = data.todos;
+      const open = allTodos.filter(t => !t.done);
+      $("count-todos").textContent = open.length;
+      $("home-todos").innerHTML = open.slice(0, 4).map(t =>
+        '<div class="mini"><span class="cat-dot" style="margin-top:6px;background:' +
+        (CAT_COLORS[t.category] || CAT_COLORS.Allgemeines) + '"></span><div class="t">' + esc(t.text) + "</div></div>").join("")
+        || '<div class="empty">Keine offenen To-dos.</div>';
+      renderTabs(); renderGroupPanel(); renderTodoList();
+    } catch (e) { /* später */ }
+  }
+
+  $("todo-cat").innerHTML = '<option value="">Auto</option>' +
+    CATS.map(c => "<option>" + esc(c) + "</option>").join("");
+
+  $("todo-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("todo-input").value.trim();
+    if (!text) return;
+    $("todo-input").value = "";
+    await post("/api/todos", { text, category: $("todo-cat").value });
+    $("todo-cat").value = "";
+    loadTodos(); loadStats();
+  });
+
+  // ---------- Finanzen ----------
+  function renderDonut(rows) {
+    const svg = $("fin-donut"), legend = $("fin-legend");
+    const total = rows.reduce((s, r) => s + r.total, 0);
+    if (!total) {
+      svg.innerHTML = "";
+      legend.innerHTML = '<div class="empty">Noch keine Ausgaben in den letzten 30 Tagen.</div>';
+      return;
+    }
+    const R = 52, C = 2 * Math.PI * R;
+    let off = 0;
+    svg.innerHTML = rows.map((r, i) => {
+      const frac = r.total / total;
+      const len = Math.max(0.5, frac * C - 3);  // 3px Lücke zwischen Segmenten
+      const seg = '<circle r="' + R + '" cx="75" cy="75" fill="none" stroke="' +
+        (EXP_COLORS[r.category] || EXP_COLORS.Sonstiges) +
+        '" stroke-width="30" stroke-dasharray="' + len + " " + (C - len) +
+        '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 75 75)" data-i="' + i + '"></circle>';
+      off += frac * C;
+      return seg;
+    }).join("") +
+      '<text x="75" y="72" text-anchor="middle" font-size="16" font-weight="800" fill="#1a1a1a">' +
+      Math.round(total).toLocaleString("de-DE") + '&nbsp;€</text>' +
+      '<text x="75" y="88" text-anchor="middle" font-size="10" fill="#6f6f6c">30 Tage</text>';
+    svg.querySelectorAll("circle").forEach(c => {
+      const r = rows[+c.dataset.i];
+      c.addEventListener("mousemove", ev => {
+        tip.textContent = r.category + ": " + eur(r.total) + " (" + Math.round(r.total / total * 100) + " %, " + r.n + "×)";
+        tip.style.display = "block";
+        tip.style.left = (ev.clientX + 12) + "px"; tip.style.top = (ev.clientY - 34) + "px";
+      });
+      c.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    });
+    legend.innerHTML = rows.map(r =>
+      '<div class="leg-row"><span class="cat-dot" style="background:' +
+      (EXP_COLORS[r.category] || EXP_COLORS.Sonstiges) + '"></span>' +
+      '<span class="nm">' + esc(r.category) + '</span><span class="val">' + eur(r.total) +
+      '</span><span class="pct">' + Math.round(r.total / total * 100) + '&thinsp;%</span></div>').join("");
+  }
+
+  // Monats-Chart: gestapelte Balken, ein Farbsegment je Kategorie.
+  // Klick auf einen Balken (oder den Info-Knopf) öffnet die Monats-Insights.
+  let lastFinance = null;
+  const curMonthKey = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  };
+
+  function renderFinChart(perMonthCat) {
+    const byM = {};
+    perMonthCat.forEach(r => ((byM[r.month] = byM[r.month] || {})[r.category] = r.total));
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+      const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      const cats = byM[key] || {};
+      months.push({ key, lbl: d.toLocaleDateString("de-DE", { month: "short" }), cats,
+                    n: Object.values(cats).reduce((a, b) => a + b, 0) });
+    }
+    const max = Math.max(1, ...months.map(m => m.n));
+    $("fin-chart").innerHTML = months.map((m, i) => {
+      const segs = EXP_CATS.filter(c => m.cats[c]).map(c =>
+        '<span data-cat="' + esc(c) + '" style="flex:' + m.cats[c] +
+        ';background:' + (EXP_COLORS[c] || EXP_COLORS.Sonstiges) + '"></span>').join("");
+      return '<div class="bar-col" data-i="' + i + '">' +
+        (m.n === max && m.n > 0 ? '<span class="top-val">' + Math.round(m.n) + "&nbsp;€</span>" : "") +
+        '<div class="bar stack" style="height:' + Math.round((m.n / max) * 100) + '%">' + segs + "</div></div>";
+    }).join("");
+    $("fin-chart-x").innerHTML = months.map(m => "<span>" + m.lbl + "</span>").join("");
+    $("fin-chart").querySelectorAll(".bar-col").forEach(col => {
+      const m = months[+col.dataset.i];
+      col.addEventListener("mousemove", ev => {
+        const seg = ev.target.closest("span[data-cat]");
+        tip.textContent = seg
+          ? m.lbl + " · " + seg.dataset.cat + ": " + eur(m.cats[seg.dataset.cat])
+          : m.lbl + ": " + eur(m.n);
+        tip.style.display = "block";
+        tip.style.left = (ev.clientX + 12) + "px"; tip.style.top = (ev.clientY - 34) + "px";
+      });
+      col.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+      col.addEventListener("click", () => { tip.style.display = "none"; openMonthInsights(m.key); });
+    });
+  }
+
+  function openMonthInsights(key) {
+    if (!lastFinance) return;
+    const byM = {};
+    (lastFinance.per_month_cat || []).forEach(r =>
+      ((byM[r.month] = byM[r.month] || {})[r.category] = r.total));
+    const [y, m] = key.split("-").map(Number);
+    const prevKey = m === 1 ? (y - 1) + "-12" : y + "-" + String(m - 1).padStart(2, "0");
+    const cur = byM[key] || {}, prev = byM[prevKey] || {};
+    const total = Object.values(cur).reduce((a, b) => a + b, 0);
+    const prevTotal = Object.values(prev).reduce((a, b) => a + b, 0);
+    $("mi-title").textContent =
+      new Date(y, m - 1, 1).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+    const deltaPct = prevTotal ? Math.round((total - prevTotal) / prevTotal * 100) : null;
+    $("mi-sub").textContent = "Gesamt " + eur(total) +
+      (deltaPct !== null ? " · " + (deltaPct > 0 ? "+" : "") + deltaPct + " % vs. Vormonat" : "");
+    let html = EXP_CATS.filter(c => cur[c] || prev[c]).map(c => {
+      const d = prev[c] ? Math.round(((cur[c] || 0) - prev[c]) / prev[c] * 100) : null;
+      return '<div class="fin-row"><span class="cat-dot" style="background:' +
+        (EXP_COLORS[c] || EXP_COLORS.Sonstiges) + '"></span>' +
+        '<div class="nm">' + esc(c) + '<div class="sub">Vormonat ' + eur(prev[c] || 0) + "</div></div>" +
+        (d !== null
+          ? '<span class="amt ' + (d <= 0 ? "up" : "down") + '" style="font-size:12px">' +
+            (d > 0 ? "+" : "") + d + "%</span>"
+          : '<span class="amt" style="font-size:12px;color:var(--faint)">…</span>') +
+        '<span class="amt">' + eur(cur[c] || 0) + "</span></div>";
+    }).join("");
+    if (key === curMonthKey()) {
+      const tm = (lastFinance.insights && lastFinance.insights.top_merchants) || [];
+      if (tm.length) {
+        html += '<div class="cat-head" style="margin-top:16px">Top-Händler</div>' +
+          tm.map(x => '<div class="fin-row"><div class="nm">' + esc(x.merchant) +
+            '<div class="sub">' + x.n + " Zahlung" + (x.n > 1 ? "en" : "") + "</div></div>" +
+            '<span class="amt">' + eur(x.total) + "</span></div>").join("");
+      }
+      if (lastFinance.month_income > 0) {
+        const rate = Math.round((lastFinance.month_income - total) / lastFinance.month_income * 100);
+        html += '<div class="fin-row sum"><div class="nm">Einnahmen ' + eur(lastFinance.month_income) +
+          ' · Sparquote</div><span class="amt ' + (rate >= 0 ? "up" : "down") + '">' + rate + "%</span></div>";
+      }
+    }
+    $("mi-body").innerHTML = html || '<div class="empty">Keine Ausgaben in diesem Monat.</div>';
+    $("mi-overlay").classList.add("open");
+  }
+  $("btn-month-info").addEventListener("click", () => openMonthInsights(curMonthKey()));
+
+  function renderIncome(f) {
+    $("fin-inc-month").textContent = eur(f.month_income);
+    const badge = $("fin-sparquote");
+    if (f.month_income > 0) {
+      const rate = Math.round((f.month_income - f.month_spent) / f.month_income * 100);
+      badge.style.display = "inline-flex";
+      badge.className = "badge " + (rate >= 0 ? "green" : "amber");
+      badge.textContent = "Sparquote " + rate + " %";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  function renderRecent(recent) {
+    $("fin-recent").innerHTML = recent.length ? recent.map(e =>
+      '<div class="fin-row" data-id="' + e.id + '">' +
+      '<div class="nm">' + esc(e.merchant || e.note || "Ausgabe") +
+      '<div class="sub">' + new Date(e.created_ts * 1000).toLocaleDateString("de-DE",
+        { day: "2-digit", month: "2-digit" }) +
+      ({ "apple-pay": " · Apple Pay", "paypal": " · PayPal" }[e.source] || "") +
+      " · " + esc(e.category || "Sonstiges") + "</div></div>" +
+      '<span class="amt">−' + eur(e.amount) + "</span>" +
+      '<button class="icon-btn plain" data-exp title="Details">' + PENCIL_SVG + "</button></div>").join("")
+      : '<div class="empty">Noch keine Ausgaben erfasst.</div>';
+    $("fin-recent").querySelectorAll("[data-exp]").forEach(btn =>
+      btn.addEventListener("click", () => openExpense(+btn.closest(".fin-row").dataset.id)));
+  }
+
+  // Detail-Popup einer Ausgabe: Infos + „wie viel bei diesem Händler insgesamt?"
+  let currentExpenseId = null;
+  async function openExpense(id) {
+    let e;
+    try { e = await (await api("/api/expenses/" + id)).json(); } catch (err) { return; }
+    if (e.error) return;
+    currentExpenseId = id;
+    $("xm-title").textContent = e.merchant || "Ausgabe";
+    $("xm-sub").textContent = new Date(e.created_ts * 1000).toLocaleString("de-DE",
+      { weekday: "long", day: "2-digit", month: "long", year: "numeric",
+        hour: "2-digit", minute: "2-digit" }) + " Uhr · " +
+      (e.source === "apple-pay" ? "Apple Pay" : "Manuell erfasst");
+    $("xm-amount").textContent = "−" + eur(e.amount);
+    $("xm-merchant").value = e.merchant || "";
+    $("xm-note").value = e.note || "";
+    $("xm-cat").innerHTML = EXP_CATS.map(c =>
+      '<option' + (c === (e.category || "Sonstiges") ? " selected" : "") + ">" + esc(c) + "</option>").join("");
+    if (e.merchant && e.merchant_count > 1) {
+      $("xm-stats").style.display = "block";
+      $("xm-stats").innerHTML = "Bei <b>" + esc(e.merchant) + "</b> insgesamt: <b>" +
+        eur(e.merchant_total) + "</b> in " + e.merchant_count + " Zahlungen" +
+        (e.merchant_month ? " · diesen Monat " + eur(e.merchant_month) : "");
+    } else if (e.merchant) {
+      $("xm-stats").style.display = "block";
+      $("xm-stats").innerHTML = "Erste erfasste Zahlung bei <b>" + esc(e.merchant) + "</b>.";
+    } else {
+      $("xm-stats").style.display = "none";
+    }
+    $("xm-state").textContent = "";
+    $("exp-overlay").classList.add("open");
+  }
+
+  $("xm-save").addEventListener("click", async () => {
+    if (currentExpenseId === null) return;
+    await post("/api/expenses/" + currentExpenseId, {
+      merchant: $("xm-merchant").value,
+      note: $("xm-note").value,
+      category: $("xm-cat").value,
+    });
+    $("xm-state").textContent = "Gespeichert.";
+    loadFinance();
+    setTimeout(() => { $("exp-overlay").classList.remove("open"); }, 600);
+  });
+
+  const KIND_LABEL = { konto: "Konto", wallet: "Wallet", cash: "Bargeld" };
+
+  function renderAccounts(accounts) {
+    const total = accounts.reduce((s, a) => s + a.balance, 0);
+    $("fin-accounts").innerHTML = accounts.length ? accounts.map(a =>
+      '<div class="fin-row" data-id="' + a.id + '">' +
+      '<div class="nm">' + esc(a.name) + '<div class="sub">' + (KIND_LABEL[a.kind] || a.kind) + "</div></div>" +
+      '<span class="amt">' + eur(a.balance) + "</span>" +
+      '<button class="icon-btn plain" data-edit title="Stand ändern">' + PENCIL_SVG + "</button>" +
+      '<button class="icon-btn plain" data-del title="Entfernen">' + TRASH_SVG + "</button></div>").join("") +
+      '<div class="fin-row sum"><div class="nm">Gesamt</div><span class="amt">' + eur(total) + "</span></div>"
+      : '<div class="empty">Noch keine Konten. Unten hinzufügen.</div>';
+    $("fin-accounts").querySelectorAll("[data-edit]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const row = btn.closest(".fin-row");
+        const val = num(prompt("Neuer Kontostand in € :") || "");
+        if (val === null) return;
+        await post("/api/accounts/" + row.dataset.id, { balance: val });
+        loadFinance();
+      }));
+    $("fin-accounts").querySelectorAll("[data-del]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        if (!confirm("Konto wirklich entfernen?")) return;
+        await post("/api/accounts/" + btn.closest(".fin-row").dataset.id + "/delete");
+        loadFinance();
+      }));
+  }
+
+  function renderHoldings(holdings) {
+    const total = holdings.reduce((s, h) => s + (h.value_eur || 0), 0);
+    $("fin-holdings").innerHTML = holdings.length ? holdings.map(h => {
+      const gain = (h.value_eur != null && h.buy_value_eur != null)
+        ? h.value_eur - h.buy_value_eur : null;
+      return '<div class="fin-row" data-id="' + h.id + '">' +
+        '<div class="nm">' + esc(h.symbol) + '<div class="sub">' +
+        (+h.quantity).toLocaleString("de-DE") + " Stück" +
+        (h.price != null ? " · Kurs " + h.price.toLocaleString("de-DE", { maximumFractionDigits: 2 }) +
+          " " + esc(h.price_currency || "") : " · Kurs nicht abrufbar") + "</div></div>" +
+        (gain != null ? '<span class="amt ' + (gain >= 0 ? "up" : "down") + '">' +
+          (gain >= 0 ? "+" : "") + eur(gain) + "</span>" : "") +
+        '<span class="amt">' + (h.value_eur != null ? eur(h.value_eur) : "…") + "</span>" +
+        '<button class="icon-btn plain" data-del title="Entfernen">' + TRASH_SVG + "</button></div>";
+    }).join("") +
+      '<div class="fin-row sum"><div class="nm">Depotwert</div><span class="amt">' + eur(total) + "</span></div>"
+      : '<div class="empty">Noch keine Positionen. Symbol unten eintragen, z.B. AAPL, SAP.DE oder BTC-EUR.</div>';
+    $("fin-holdings").querySelectorAll("[data-del]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        if (!confirm("Position wirklich entfernen?")) return;
+        await post("/api/holdings/" + btn.closest(".fin-row").dataset.id + "/delete");
+        loadFinance();
+      }));
+  }
+
+  function renderBudgets(budgets) {
+    if (!budgets.length) {
+      $("fin-budgets").innerHTML = '<div class="empty">Noch keine Budgets. Unten ein Monatslimit setzen.</div>';
+      return;
+    }
+    $("fin-budgets").innerHTML = budgets.map(b => {
+      const pct = Math.min(100, Math.round(b.spent / b.amount * 100));
+      const color = b.spent >= b.amount ? "var(--red)" : pct >= 80 ? "var(--amber)" : "var(--green)";
+      return '<div class="usage-row"><div class="top"><span class="name">' + esc(b.category) +
+        '</span><span class="val">' + eur(b.spent) + " / " + eur(b.amount) + " · " + pct + "%</span></div>" +
+        '<div class="bar-h"><div class="fill" style="width:' + pct + '%;background:' + color + '"></div></div></div>';
+    }).join("");
+  }
+
+  function renderSubs(subs) {
+    const badge = $("sub-total");
+    if (!subs.length) {
+      badge.style.display = "none";
+      $("fin-subs").innerHTML = '<div class="empty">Noch keine Abos erkannt. Dafür braucht es mindestens zwei Zahlungen im gleichen Rhythmus.</div>';
+      return;
+    }
+    const total = subs.reduce((s, x) => s + x.monthly, 0);
+    badge.style.display = "inline-flex";
+    badge.textContent = "≈ " + eur(total) + " / Monat";
+    $("fin-subs").innerHTML = subs.map(s =>
+      '<div class="fin-row"><div class="nm">' + esc(s.merchant) +
+      '<div class="sub">' + s.rhythm + " · " + s.count + "× erkannt · nächste ca. " +
+      new Date(s.next_ts * 1000).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) +
+      "</div></div><span class=\"amt\">" + eur(s.monthly) + "/M</span></div>").join("");
+  }
+
+  function renderNetworth(points) {
+    if (points.length < 2) {
+      $("fin-networth").innerHTML = '<div class="empty">Erster Snapshot gespeichert. Ab morgen entsteht hier deine Kurve.' +
+        (points.length ? "<br>Heute: " + eur(points[0].accounts_total + points[0].depot_total) : "") + "</div>";
+      return;
+    }
+    const totals = points.map(p => p.accounts_total + p.depot_total);
+    const min = Math.min(...totals), max = Math.max(...totals);
+    const pad = Math.max(1, (max - min) * 0.15);
+    const W = 320, H = 110;
+    const x = i => (i / (totals.length - 1)) * W;
+    const y = v => H - ((v - (min - pad)) / ((max + pad) - (min - pad))) * H;
+    const pts = totals.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ");
+    const last = totals[totals.length - 1], first = totals[0];
+    const delta = last - first;
+    $("fin-networth").innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px">' +
+      '<span style="font-size:22px;font-weight:800">' + eur(last) + "</span>" +
+      '<span class="amt ' + (delta >= 0 ? "up" : "down") + '" style="font-size:13px">' +
+      (delta >= 0 ? "+" : "") + eur(delta) + " seit " +
+      new Date(points[0].day).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + "</span></div>" +
+      '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:110px;margin-top:8px" preserveAspectRatio="none">' +
+      '<polygon points="0,' + H + " " + pts + " " + W + "," + H + '" fill="var(--green-soft)"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="var(--green)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
+  function renderInvoices(invoices) {
+    $("fin-invoices").innerHTML = invoices.length ? invoices.map(i =>
+      '<div class="fin-row" data-id="' + i.id + '">' +
+      '<div class="nm">' + esc(i.vendor) +
+      '<div class="sub">' + (i.due_date ? "fällig " + new Date(i.due_date).toLocaleDateString("de-DE") : "ohne Fälligkeit") +
+      (i.note ? " · " + esc(i.note) : "") + "</div></div>" +
+      '<span class="amt">' + (i.amount != null ? eur(i.amount) : "…") + "</span>" +
+      '<button class="icon-btn plain" data-paid title="Als bezahlt markieren">' + CHECK_SVG + "</button></div>").join("")
+      : '<div class="empty">Keine offenen Rechnungen.</div>';
+    $("fin-invoices").querySelectorAll("[data-paid]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        await post("/api/invoices/" + btn.closest(".fin-row").dataset.id + "/paid");
+        loadFinance();
+      }));
+  }
+
+  function renderGoals(goals) {
+    $("fin-goals").innerHTML = goals.length ? goals.map(g => {
+      const pct = Math.min(100, Math.round(g.saved / g.target * 100));
+      return '<div class="usage-row" data-id="' + g.id + '"><div class="top"><span class="name">' + esc(g.title) +
+        '</span><span class="val" style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">' +
+        eur(g.saved) + " / " + eur(g.target) + " · " + pct + "%" +
+        '<button class="icon-btn plain" data-goal-add title="Betrag hinzufügen">' + PENCIL_SVG + "</button>" +
+        '<button class="icon-btn plain" data-goal-del title="Löschen">' + TRASH_SVG + "</button></span></div>" +
+        '<div class="bar-h"><div class="fill" style="width:' + pct + '%"></div></div></div>';
+    }).join("") : '<div class="empty">Noch kein Sparziel. Unten anlegen.</div>';
+    $("fin-goals").querySelectorAll("[data-goal-add]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const val = num(prompt("Betrag dazulegen (negativ = abziehen):") || "");
+        if (val === null) return;
+        await post("/api/goals/" + btn.closest(".usage-row").dataset.id, { add: val });
+        loadFinance();
+      }));
+    $("fin-goals").querySelectorAll("[data-goal-del]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        if (!confirm("Sparziel löschen?")) return;
+        await post("/api/goals/" + btn.closest(".usage-row").dataset.id + "/delete");
+        loadFinance();
+      }));
+  }
+
+  async function loadFinance() {
+    try {
+      const f = await (await api("/api/finance")).json();
+      lastFinance = f;
+      const depot = f.holdings.reduce((s, h) => s + (h.value_eur || 0), 0);
+      const konten = f.accounts.reduce((s, a) => s + a.balance, 0);
+      $("fin-month").textContent = eur(f.month_spent);
+      $("fin-week").textContent = eur(f.week_spent);
+      $("fin-depot").textContent = f.holdings.length ? eur(depot) : "…";
+      $("fin-total").textContent = (f.accounts.length || f.holdings.length) ? eur(konten + depot) : "…";
+      renderDonut(f.by_category);
+      renderFinChart(f.per_month_cat);
+      renderRecent(f.recent);
+      renderAccounts(f.accounts);
+      renderHoldings(f.holdings);
+      renderBudgets(f.budgets);
+      renderSubs(f.subscriptions);
+      renderIncome(f);
+      renderNetworth(f.networth);
+      renderInvoices(f.invoices_open);
+      renderGoals(f.goals);
+    } catch (e) { /* später erneut */ }
+  }
+
+  $("bud-cat").innerHTML = EXP_CATS.map(c => "<option>" + esc(c) + "</option>").join("");
+  $("btn-set-budget").addEventListener("click", async () => {
+    const amount = num($("bud-amount").value);
+    if (amount === null) { $("bud-amount").focus(); return; }
+    await post("/api/budgets", { category: $("bud-cat").value, amount });
+    $("bud-amount").value = "";
+    loadFinance();
+  });
+
+  $("btn-add-inc").addEventListener("click", async () => {
+    const amount = num($("inc-amount").value);
+    if (amount === null || amount <= 0) { $("inc-amount").focus(); return; }
+    await post("/api/incomes", { amount, note: $("inc-note").value.trim() });
+    $("inc-amount").value = $("inc-note").value = "";
+    loadFinance();
+  });
+
+  $("btn-add-goal").addEventListener("click", async () => {
+    const title = $("goal-title").value.trim();
+    const target = num($("goal-target").value);
+    if (!title) { $("goal-title").focus(); return; }
+    if (target === null || target <= 0) { $("goal-target").focus(); return; }
+    await post("/api/goals", { title, target });
+    $("goal-title").value = $("goal-target").value = "";
+    loadFinance();
+  });
+
+  // ---------- Kalender (Grid: Monat / Woche / Tag) ----------
+  let calEvents = [], calError = null, calView = "woche";
+  let calAnchor = new Date(); calAnchor.setHours(0, 0, 0, 0);
+
+  const calKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+    "-" + String(d.getDate()).padStart(2, "0");
+  const isToday = d => calKey(d) === calKey(new Date());
+  const monday = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const DOW = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+  function calByDate() {
+    const map = {};
+    calEvents.forEach(e => { if (e.date) (map[e.date] = map[e.date] || []).push(e); });
+    return map;
+  }
+
+  const evPill = e => '<span class="cal-ev' + (e.all_day ? " allday" : "") + '" title="' +
+    esc(e.title + (e.location ? " · " + e.location : "")) + '">' +
+    (e.time ? e.time + " " : "") + esc(e.title) + "</span>";
+
+  function renderCalendar() {
+    document.querySelectorAll("[data-cv]").forEach(c =>
+      c.classList.toggle("active", c.dataset.cv === calView));
+    if (calError) {
+      $("cal-label").textContent = "";
+      $("cal-grid").innerHTML = '<div class="empty">' + esc(calError) + "</div>";
+      return;
+    }
+    const byDate = calByDate();
+
+    if (calView === "monat") {
+      const first = new Date(calAnchor.getFullYear(), calAnchor.getMonth(), 1);
+      const last = new Date(calAnchor.getFullYear(), calAnchor.getMonth() + 1, 0);
+      $("cal-label").textContent = first.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+      let d = monday(first);
+      let html = DOW.map(w => '<div class="cal-dow">' + w + "</div>").join("");
+      while (d <= last || (d.getDay() + 6) % 7 !== 0) {
+        const evs = byDate[calKey(d)] || [];
+        html += '<div class="cal-cell' + (d.getMonth() !== first.getMonth() ? " other" : "") +
+          (isToday(d) ? " today" : "") + '" data-d="' + calKey(d) + '">' +
+          '<span class="d">' + d.getDate() + "</span>" +
+          evs.slice(0, 2).map(evPill).join("") +
+          (evs.length > 2 ? '<div class="cal-more">+' + (evs.length - 2) + " weitere</div>" : "") +
+          "</div>";
+        d = new Date(d); d.setDate(d.getDate() + 1);
+      }
+      $("cal-grid").innerHTML = '<div class="cal-grid">' + html + "</div>";
+      $("cal-grid").querySelectorAll(".cal-cell").forEach(cell =>
+        cell.addEventListener("click", () => {
+          calAnchor = new Date(cell.dataset.d + "T00:00:00");
+          calView = "tag"; renderCalendar();
+        }));
+
+    } else if (calView === "woche") {
+      const start = monday(calAnchor);
+      const end = new Date(start); end.setDate(end.getDate() + 6);
+      $("cal-label").textContent =
+        start.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " bis " +
+        end.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start); d.setDate(d.getDate() + i);
+        const evs = byDate[calKey(d)] || [];
+        html += '<div class="cal-wcol' + (isToday(d) ? " today" : "") + '">' +
+          '<div class="wd">' + DOW[i] + " " + d.getDate() + "." + (d.getMonth() + 1) + ".</div>" +
+          (evs.map(evPill).join("") || "") + "</div>";
+      }
+      $("cal-grid").innerHTML = '<div class="cal-grid week">' + html + "</div>";
+
+    } else {
+      $("cal-label").textContent =
+        calAnchor.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long" });
+      const evs = byDate[calKey(calAnchor)] || [];
+      $("cal-grid").innerHTML = evs.length ? evs.map(e =>
+        '<div class="fin-row"><span class="val" style="font-size:12.5px;color:var(--muted);min-width:70px">' +
+        (e.time || "ganztägig") + '</span><div class="nm">' + esc(e.title) +
+        (e.location ? '<div class="sub">' + esc(e.location) + "</div>" : "") + "</div></div>").join("")
+        : '<div class="empty">Keine Termine an diesem Tag.</div>';
+    }
+  }
+
+  document.querySelectorAll("[data-cv]").forEach(c =>
+    c.addEventListener("click", () => { calView = c.dataset.cv; renderCalendar(); }));
+  function calShift(dir) {
+    const d = new Date(calAnchor);
+    if (calView === "monat") { d.setDate(1); d.setMonth(d.getMonth() + dir); }
+    else if (calView === "woche") d.setDate(d.getDate() + 7 * dir);
+    else d.setDate(d.getDate() + dir);
+    calAnchor = d; renderCalendar();
+  }
+  $("cal-prev").addEventListener("click", () => calShift(-1));
+  $("cal-next").addEventListener("click", () => calShift(1));
+
+  async function loadCalendar() {
+    try {
+      const data = await (await api("/api/calendar")).json();
+      calEvents = data.events || [];
+      calError = data.error || null;
+    } catch (e) {
+      calError = "Kalender gerade nicht erreichbar.";
+    }
+    renderCalendar();
+  }
+  $("btn-cal-reload").addEventListener("click", loadCalendar);
+
+  $("cal-add").addEventListener("click", () => {
+    $("ce-title").value = $("ce-location").value = "";
+    $("ce-date").value = calKey(calView === "monat" ? new Date() : calAnchor);
+    $("ce-time").value = "09:00";
+    $("ce-end").value = "10:00";
+    $("ce-state").textContent = "";
+    $("cal-overlay").classList.add("open");
+    $("ce-title").focus();
+  });
+
+  $("ce-time").addEventListener("change", () => {
+    const [hh, mm] = $("ce-time").value.split(":").map(Number);
+    if (!isNaN(hh)) $("ce-end").value = String((hh + 1) % 24).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+  });
+
+  $("ce-save").addEventListener("click", async () => {
+    const title = $("ce-title").value.trim();
+    if (!title) { $("ce-title").focus(); return; }
+    if (!$("ce-date").value) { $("ce-date").focus(); return; }
+    $("ce-save").disabled = true;
+    $("ce-state").textContent = "Wird angelegt …";
+    try {
+      const res = await post("/api/calendar", {
+        title, date: $("ce-date").value, time: $("ce-time").value,
+        end_time: $("ce-end").value, location: $("ce-location").value.trim(),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Fehler");
+      $("ce-state").textContent = "Angelegt.";
+      loadCalendar();
+      setTimeout(() => { $("cal-overlay").classList.remove("open"); }, 600);
+    } catch (e) {
+      $("ce-state").textContent = e.message;
+    } finally {
+      $("ce-save").disabled = false;
+    }
+  });
+
+  $("btn-add-exp").addEventListener("click", async () => {
+    const amount = num($("exp-amount").value);
+    if (amount === null || amount <= 0) { $("exp-amount").focus(); return; }
+    await post("/api/expenses", { amount, merchant: $("exp-merchant").value.trim() });
+    $("exp-amount").value = $("exp-merchant").value = "";
+    loadFinance();
+  });
+
+  $("btn-add-acc").addEventListener("click", async () => {
+    const name = $("acc-name").value.trim();
+    if (!name) { $("acc-name").focus(); return; }
+    await post("/api/accounts", { name, kind: $("acc-kind").value, balance: num($("acc-balance").value) || 0 });
+    $("acc-name").value = $("acc-balance").value = "";
+    loadFinance();
+  });
+
+  $("btn-add-hold").addEventListener("click", async () => {
+    const symbol = $("hold-symbol").value.trim().toUpperCase();
+    const quantity = num($("hold-qty").value);
+    if (!symbol) { $("hold-symbol").focus(); return; }
+    if (quantity === null || quantity <= 0) { $("hold-qty").focus(); return; }
+    const res = await post("/api/holdings", { symbol, quantity, buy_price: num($("hold-buy").value) });
+    if (res.ok) { $("hold-symbol").value = $("hold-qty").value = $("hold-buy").value = ""; }
+    loadFinance();
+  });
+
+  // ---------- Workflows: Toggles + Vorlagen + Regeln ----------
+  function renderToggles() {
+    document.querySelectorAll("[data-toggle]").forEach(sw => sw.classList.toggle("on", !!state[sw.dataset.toggle]));
+    document.querySelectorAll("[data-toggle-local]").forEach(sw => sw.classList.toggle("on", !!state[sw.dataset.toggleLocal]));
+  }
+  document.querySelectorAll("[data-toggle]").forEach(sw =>
+    sw.addEventListener("click", async () => {
+      const key = sw.dataset.toggle;
+      state[key] = !state[key];
+      renderToggles(); renderUsage();
+      await post("/api/settings", { [key]: state[key] });
+    }));
+  document.querySelectorAll("[data-toggle-local]").forEach(sw =>
+    sw.addEventListener("click", () => {
+      state[sw.dataset.toggleLocal] = !state[sw.dataset.toggleLocal];
+      renderToggles(); renderUsage(); markDirty();
+    }));
+
+  $("btn-save-luma").addEventListener("click", async (e) => {
+    state.luma_urls = $("f-luma").value;
+    await post("/api/settings", { luma_urls: state.luma_urls });
+    renderApps();
+    e.target.textContent = "Gespeichert";
+    setTimeout(() => { e.target.textContent = "Quellen speichern"; }, 2000);
+  });
+
+  // Bewährte Workflows als Vorlagen, landen als Regel im System-Prompt
+  const TEMPLATES = [
+    { name: "Rechnungs-Radar", trigger: "eine Rechnung erfasst wird oder fällig ist",
+      action: "erinnere mich 3 Tage vor Fälligkeit und fasse offene Rechnungen freitags zusammen",
+      desc: "Nie wieder Mahnungen: Erinnerung vor Fälligkeit + Freitags-Überblick." },
+    { name: "Meeting-Prep", trigger: "heute ein Termin mit einer Person ansteht",
+      action: "sag mir morgens kurz, wer das ist und was zuletzt mit der Person lief (Obsidian/Netzwerk)",
+      desc: "Vor jedem Treffen kurz gebrieft, wer dir gegenübersitzt." },
+    { name: "Follow-up-Merker", trigger: "ich sage, dass ich mich bei jemandem melden will",
+      action: "leg ein To-do an und erinnere mich nach 3 Tagen, falls es offen ist",
+      desc: "Zusagen wie „ich meld mich“ gehen nicht mehr verloren." },
+    { name: "Deadline-Wächter", trigger: "in einer Nachricht ein Datum oder eine Frist vorkommt",
+      action: "biete sofort an, einen Termin oder eine Erinnerung anzulegen",
+      desc: "Jede erwähnte Frist wird direkt zum Kalender-Vorschlag." },
+    { name: "Tages-Review", trigger: "ich abends 'Review' schreibe",
+      action: "fasse zusammen: erledigt heute, offen, und die 3 wichtigsten Dinge für morgen",
+      desc: "Ein Wort am Abend, Emil zieht Bilanz und plant morgen vor." },
+    { name: "Event-Nachlese", trigger: "ich von einem Event oder Treffen erzähle",
+      action: "frag nach neuen Kontakten und biete an, sie ins Netzwerk (Obsidian) zu legen",
+      desc: "Nach jedem Event wandern neue Kontakte strukturiert ins Netzwerk." },
+    { name: "Fokus-Modus", trigger: "ich 'Fokus' schreibe",
+      action: "schick keine proaktiven Nachrichten mehr, bis ich 'Fertig' schreibe",
+      desc: "Deep Work ohne Unterbrechungen, ein Wort an, ein Wort aus." },
+    { name: "Ausgaben-Notizen", trigger: "ich eine Ausgabe oder einen Kauf erwähne",
+      action: "merk dir Betrag und Zweck als Notiz und fasse sie am Monatsende zusammen",
+      desc: "Beiläufig erwähnte Ausgaben sammeln sich zum Monatsüberblick." },
+  ];
+
+  function tplActive(name) {
+    return state.workflows.some(w => w.name === name && w.active);
+  }
+
+  const TPL_ICON = {
+    "Rechnungs-Radar": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/>',
+    "Meeting-Prep": '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3.2 3.2 0 0 1 0 7"/><path d="M18 20a6 6 0 0 0-2-4.5"/>',
+    "Follow-up-Merker": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="5" width="18" height="17" rx="2"/><path d="m9 14 2 2 4-4"/>',
+    "Deadline-Wächter": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3 3 5"/><path d="m19 3 2 2"/>',
+    "Tages-Review": '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M21 3v5h-5"/>',
+    "Event-Nachlese": '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    "Fokus-Modus": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    "Ausgaben-Notizen": '<path d="M12 2v20"/><path d="M17 6.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3 5 1.1 5 3-2.2 3-5 3-5-1.1-5-3"/>',
+  };
+  const tplIcon = name => '<span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"' +
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    (TPL_ICON[name] || '<circle cx="12" cy="12" r="9"/>') + "</svg></span>";
+
+  function renderTemplates() {
+    $("tpl-grid").innerHTML = TEMPLATES.map((t, i) =>
+      '<div class="wf"><div class="head">' + tplIcon(t.name) + '<span class="t">' + esc(t.name) + "</span>" +
+      '<button class="switch' + (tplActive(t.name) ? " on" : "") + '" data-tpl="' + i + '"></button></div>' +
+      '<div class="h">' + esc(t.desc) + "</div></div>").join("");
+    $("tpl-grid").querySelectorAll("[data-tpl]").forEach(sw =>
+      sw.addEventListener("click", async () => {
+        const t = TEMPLATES[+sw.dataset.tpl];
+        const existing = state.workflows.find(w => w.name === t.name);
+        if (existing) existing.active = !existing.active;
+        else state.workflows.push({ name: t.name, trigger: t.trigger, action: t.action, active: true });
+        renderTemplates();
+        await post("/api/settings", { workflows: state.workflows });
+      }));
+  }
+
+  function renderRules() {
+    const tplNames = new Set(TEMPLATES.map(t => t.name));
+    const own = state.workflows.map((wf, i) => ({ wf, i })).filter(x => !tplNames.has(x.wf.name));
+    $("rule-list").innerHTML = own.length ? own.map(({ wf, i }) =>
+      '<div class="rule" data-i="' + i + '">' +
+      '<button class="switch' + (wf.active ? " on" : "") + '" data-rule-toggle></button>' +
+      '<div class="body"><div class="t">' + esc(wf.name) + '</div>' +
+      '<div class="h">Wenn ' + esc(wf.trigger) + " → dann " + esc(wf.action) + "</div></div>" +
+      '<button class="icon-btn" data-rule-del title="Löschen">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+      "</button></div>").join("")
+      : '<div class="empty" style="padding:10px">Noch keine eigenen Regeln. Die Vorlagen oben decken die Klassiker ab.</div>';
+    $("rule-list").querySelectorAll("[data-rule-toggle]").forEach(sw =>
+      sw.addEventListener("click", async () => {
+        const i = +sw.closest(".rule").dataset.i;
+        state.workflows[i].active = !state.workflows[i].active;
+        renderRules();
+        await post("/api/settings", { workflows: state.workflows });
+      }));
+    $("rule-list").querySelectorAll("[data-rule-del]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        state.workflows.splice(+btn.closest(".rule").dataset.i, 1);
+        renderRules();
+        await post("/api/settings", { workflows: state.workflows });
+      }));
+  }
+
+  $("btn-add-rule").addEventListener("click", async () => {
+    const trigger = $("rule-trigger").value.trim();
+    const action = $("rule-action").value.trim();
+    if (!trigger || !action) return;
+    state.workflows.push({
+      name: $("rule-name").value.trim() || "Regel " + (state.workflows.length + 1),
+      trigger, action, active: true,
+    });
+    $("rule-name").value = $("rule-trigger").value = $("rule-action").value = "";
+    renderRules();
+    await post("/api/settings", { workflows: state.workflows });
+  });
+
+  // ---------- Apps & Integrationen (Katalog + Popup) ----------
+  // status: "env" = echt angebunden (aus .env ableitbar), "soon" = Backend folgt
+  const TOOLS = [
+    { id: "whatsapp", check: "whatsapp", name: "WhatsApp", env: "OPENWA_BASE_URL", desc: "Dein Hauptkanal für Text, Voice und Bilder, läuft über das OpenWA-Gateway.",
+      envVars: ["OPENWA_BASE_URL", "OPENWA_API_KEY", "WHATSAPP_SESSION", "WHATSAPP_ALLOWED_NUMBER"], fields: [] },
+    { id: "linkedin", name: "LinkedIn-Capture", live: true, desc: "Profil-Screenshot + Voice-Kontext per WhatsApp schicken, Emil legt die Person in dein Obsidian-Netzwerk.",
+      fields: [{ key: "folder", label: "Obsidian-Ordner für Kontakte", ph: "Netzwerk" }] },
+    { id: "obsidian", check: "obsidian", name: "Obsidian", env: "OBSIDIAN_VAULT_PATH", desc: "Notizen suchen, lesen und anlegen, direkt in deinem Vault.",
+      envVars: ["OBSIDIAN_VAULT_PATH"], fields: [] },
+    { id: "icloud", check: "icloud", name: "Apple Kalender", env: "CALDAV_APP_PASSWORD", desc: "Emil trägt Termine direkt in deinen iCloud-Kalender ein.",
+      envVars: ["CALDAV_USERNAME", "CALDAV_APP_PASSWORD", "CALDAV_CALENDAR_NAME"], fields: [],
+      link: "https://www.icloud.com/calendar" },
+    { id: "email", check: "email", name: "E-Mail", env: "GMAIL_APP_PASSWORD", desc: "Gmail und web.de, nur lesend, für Briefing und E-Mail-Wächter.",
+      envVars: ["GMAIL_ADDRESS", "GMAIL_APP_PASSWORD", "WEBDE_ADDRESS", "WEBDE_APP_PASSWORD"], fields: [] },
+    { id: "luma", name: "Luma", lumaCheck: true, check: "luma", desc: "Angemeldete Events landen automatisch im Kalender, Emil kann dich auch selbst anmelden.", fields: [] },
+    { id: "applepay", name: "Apple Pay", check: "applepay", desc: "Jede Kartenzahlung landet als Ausgabe in deinen Finanzen. Apple gibt Zahlungen an keine App raus, deshalb schickt sie dein iPhone selbst per Kurzbefehl.",
+      envVars: ["EXPENSE_HOOK_SECRET"], fields: [], hook: true,
+      how: ["Kurzbefehle öffnen, unten auf Automation, Plus, „Transaktion“ wählen",
+            "Als Aktion „Inhalte von URL abrufen“ hinzufügen und die Adresse unten einsetzen",
+            "Methode auf POST stellen, Anfragetext JSON",
+            "Felder anlegen: amount (Betrag), merchant (Händler), secret (dein EXPENSE_HOOK_SECRET aus der .env)",
+            "Sofort ausführen einschalten, fertig"] },
+    { id: "notion", name: "Notion", soon: true, desc: "Seiten und Datenbanken lesen und schreiben, To-dos und Notizen direkt in Notion.",
+      envVars: ["NOTION_API_KEY"], fields: [{ key: "workspace", label: "Workspace-Name", ph: "z.B. Mein Workspace" }, { key: "database", label: "Standard-Datenbank", ph: "z.B. Tasks" }] },
+    { id: "gcal", name: "Google Kalender", soon: true, desc: "Zweiter Kalender neben iCloud, lesen und Termine anlegen.",
+      envVars: ["GOOGLE_CALENDAR_CREDENTIALS"], fields: [{ key: "calendar", label: "Kalender-Name", ph: "z.B. Uni" }] },
+    { id: "gdrive", name: "Google Drive", soon: true, desc: "Dokumente ablegen und wiederfinden, z.B. erfasste Rechnungen als PDF.",
+      envVars: ["GOOGLE_DRIVE_CREDENTIALS"], fields: [{ key: "folder", label: "Ziel-Ordner", ph: "z.B. Emil/Belege" }] },
+    { id: "slack", name: "Slack", soon: true, desc: "Kanal-Zusammenfassungen und Nachrichten in deine Workspaces schicken.",
+      envVars: ["SLACK_BOT_TOKEN"], fields: [{ key: "workspace", label: "Workspace", ph: "z.B. Meine Firma" }, { key: "channel", label: "Standard-Channel", ph: "#general" }] },
+    { id: "discord", name: "Discord", soon: true, desc: "Server im Blick behalten und wichtige Pings zusammenfassen.",
+      envVars: ["DISCORD_BOT_TOKEN"], fields: [{ key: "server", label: "Server", ph: "z.B. Meine Community" }] },
+    { id: "github", name: "GitHub", soon: true, desc: "Issues, PRs und CI-Status deiner Repos im Morgen-Briefing.",
+      envVars: ["GITHUB_TOKEN"], fields: [{ key: "repos", label: "Repos (kommagetrennt)", ph: "nutzername/projekt" }] },
+    { id: "linear", name: "Linear", soon: true, desc: "Tickets anlegen und den Sprint-Stand abfragen.",
+      envVars: ["LINEAR_API_KEY"], fields: [{ key: "team", label: "Team", ph: "z.B. Produkt" }] },
+    { id: "todoist", name: "Todoist", soon: true, desc: "To-dos mit Todoist synchronisieren statt nur lokal zu halten.",
+      envVars: ["TODOIST_API_TOKEN"], fields: [{ key: "project", label: "Projekt", ph: "Inbox" }] },
+    { id: "n8n", name: "n8n / Webhooks", soon: true, desc: "Eigene Automationen anstoßen: Emil ruft deine n8n-Webhooks auf.",
+      fields: [{ key: "webhook_url", label: "Webhook-URL", ph: "https://n8n.example.com/webhook/…" }] },
+    { id: "zapier", name: "Zapier", soon: true, desc: "Tausende Apps über Zaps erreichen, ohne eigene Anbindung.",
+      fields: [{ key: "zap_hook", label: "Zapier-Hook-URL", ph: "https://hooks.zapier.com/…" }] },
+    { id: "strava", name: "Strava", soon: true, desc: "Trainings im Briefing und Erinnerungen, wenn du pausierst.",
+      envVars: ["STRAVA_ACCESS_TOKEN"], fields: [] },
+  ];
+
+  function toolStatus(t) {
+    if (t.live) return { cls: "green", txt: "Aktiv" };
+    if (t.lumaCheck) return (state.luma_urls || "").trim()
+      ? { cls: "green", txt: "Verbunden" } : { cls: "amber", txt: "Nicht eingerichtet" };
+    if (t.env && statusData) {
+      const p = statusData.permissions.find(p => p.env === t.env);
+      if (p) return p.ok ? { cls: "green", txt: "Verbunden" } : { cls: "amber", txt: "Nicht eingerichtet" };
+    }
+    const cfg = state.integrations[t.id];
+    if (cfg && Object.values(cfg).some(v => v)) return { cls: "purple", txt: "Vorgemerkt" };
+    return { cls: "gray", txt: "Verfügbar" };
+  }
+
+  function renderApps() {
+    $("app-grid").innerHTML = TOOLS.map((t, i) => {
+      const st = toolStatus(t);
+      return '<button class="app" data-tool="' + i + '"><span class="t">' + esc(t.name) + "</span>" +
+        '<span class="h">' + esc(t.desc) + "</span>" +
+        '<span><span class="badge ' + st.cls + '">' + (st.cls === "green" ? CHECK_SVG + " " : "") + st.txt + "</span></span></button>";
+    }).join("");
+    $("app-grid").querySelectorAll("[data-tool]").forEach(btn =>
+      btn.addEventListener("click", () => openTool(+btn.dataset.tool)));
+  }
+
+  let currentTool = null;
+  function openTool(i) {
+    const t = TOOLS[i];
+    currentTool = t;
+    $("am-title").textContent = t.name;
+    $("am-desc").textContent = t.desc + (t.soon ? ". Die Anbindung ist auf der Roadmap: Konfiguration wird gespeichert und beim Release automatisch aktiv." : "");
+    const cfg = state.integrations[t.id] || {};
+    $("am-fields").innerHTML = (t.fields || []).map(f =>
+      '<div class="field"><label>' + esc(f.label) + '</label>' +
+      '<input type="text" data-f="' + esc(f.key) + '" value="' + esc(cfg[f.key] || "") +
+      '" placeholder="' + esc(f.ph || "") + '"></div>').join("")
+      || '<div class="field" style="font-size:12.5px;color:var(--muted)">Keine weiteren Einstellungen nötig.</div>';
+    if (t.envVars && t.envVars.length) {
+      $("am-env").style.display = "block";
+      $("am-env").innerHTML = "Secrets gehören in die <b>.env</b> (nie ins Dashboard):<br>" +
+        t.envVars.map(v => "<code>" + esc(v) + "</code>").join(" ");
+    } else {
+      $("am-env").style.display = "none";
+    }
+    $("am-state").textContent = "";
+    $("am-save").style.display = (t.fields || []).length ? "inline-flex" : "none";
+
+    const how = $("am-how");
+    how.style.display = t.how ? "block" : "none";
+    how.innerHTML = (t.how || []).map(s => "<li>" + esc(s) + "</li>").join("");
+
+    $("am-hook").style.display = t.hook ? "block" : "none";
+    if (t.hook) {
+      api("/api/hook-info").then(r => r.json()).then(d => { $("am-hook-url").value = d.url; });
+    }
+
+    $("am-check").style.display = t.check ? "inline-flex" : "none";
+    $("am-check-out").style.display = "none";
+    $("app-overlay").classList.add("open");
+  }
+
+  $("am-hook-copy").addEventListener("click", () => {
+    const feld = $("am-hook-url");
+    feld.select();
+    navigator.clipboard.writeText(feld.value).catch(() => document.execCommand("copy"));
+    $("am-hook-copy").textContent = "Kopiert";
+    setTimeout(() => { $("am-hook-copy").textContent = "Kopieren"; }, 1500);
+  });
+
+  $("am-check").addEventListener("click", async () => {
+    if (!currentTool || !currentTool.check) return;
+    const btn = $("am-check"), out = $("am-check-out");
+    btn.disabled = true;
+    out.style.display = "block";
+    out.textContent = "Prüfe …";
+    out.style.color = "var(--muted)";
+    try {
+      const d = await (await post("/api/check/" + currentTool.check)).json();
+      out.textContent = d.text;
+      out.style.color = d.ok ? "var(--green-ink)" : "var(--red, #b91c1c)";
+      loadStatus();
+    } catch (e) {
+      out.textContent = "Prüfung nicht möglich: " + e.message;
+      out.style.color = "var(--red, #b91c1c)";
+    } finally { btn.disabled = false; }
+  });
+
+  $("am-save").addEventListener("click", async () => {
+    if (!currentTool) return;
+    const cfg = {};
+    $("am-fields").querySelectorAll("[data-f]").forEach(inp => { cfg[inp.dataset.f] = inp.value.trim(); });
+    state.integrations[currentTool.id] = cfg;
+    await post("/api/settings", { integrations: state.integrations });
+    $("am-state").textContent = "Gespeichert.";
+    renderApps();
+    setTimeout(() => { $("am-state").textContent = ""; }, 2000);
+  });
+
+  // ---------- Interview ----------
+  const IV_QUESTIONS = [
+    "Wie heißt du und wie soll Emil dich ansprechen?",
+    "Was machst du beruflich und woran arbeitest du gerade konkret?",
+    "Was sind deine 3 wichtigsten Ziele für die nächsten 6 Monate?",
+    "Welche Themen interessieren dich gerade am meisten?",
+    "Welche Events bringen dir wirklich etwas (Meetups, Hackathons, Dinner …) und in welcher Stadt?",
+    "Mit wem willst du dich vernetzen? (Rollen, Branchen, konkrete Personen)",
+    "Wie sieht dein typischer Tag aus und wann bist du am produktivsten?",
+    "Was nervt dich im Alltag am meisten, was soll Emil dir abnehmen?",
+    "Gibt es No-Gos? Dinge, die Emil nie tun soll?",
+  ];
+  let ivIndex = 0, ivAnswers = [];
+
+  function ivRender() {
+    $("iv-body").style.display = "block";
+    $("iv-result").style.display = "none";
+    $("iv-q").textContent = IV_QUESTIONS[ivIndex];
+    $("iv-a").value = ivAnswers[ivIndex] || "";
+    $("iv-step").textContent = (ivIndex + 1) + " / " + IV_QUESTIONS.length;
+    $("iv-fill").style.width = Math.round((ivIndex / IV_QUESTIONS.length) * 100) + "%";
+    $("iv-back").style.display = ivIndex ? "inline-flex" : "none";
+    $("iv-next").textContent = ivIndex === IV_QUESTIONS.length - 1 ? "Profil erstellen" : "Weiter";
+    $("iv-next").disabled = false;
+    $("iv-a").focus();
+  }
+
+  function ivOpen() {
+    ivIndex = 0; ivAnswers = [];
+    $("iv-overlay").classList.add("open");
+    ivRender();
+  }
+  $("iv-start").addEventListener("click", ivOpen);
+  $("iv-start2").addEventListener("click", ivOpen);
+
+  $("iv-back").addEventListener("click", () => {
+    ivAnswers[ivIndex] = $("iv-a").value;
+    if (ivIndex > 0) { ivIndex--; ivRender(); }
+  });
+
+  $("iv-next").addEventListener("click", async () => {
+    ivAnswers[ivIndex] = $("iv-a").value;
+    if (ivIndex < IV_QUESTIONS.length - 1) { ivIndex++; ivRender(); return; }
+    const answers = IV_QUESTIONS.map((q, i) => ({ q, a: (ivAnswers[i] || "").trim() })).filter(x => x.a);
+    if (!answers.length) { $("iv-overlay").classList.remove("open"); return; }
+    $("iv-next").disabled = true; $("iv-next").textContent = "Emil denkt nach …";
+    try {
+      const res = await post("/api/interview", { answers });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Fehler");
+      state.interests = data.profile;
+      $("f-interests").value = data.profile;
+      autoGrow($("f-interests"));
+      $("iv-body").style.display = "none";
+      $("iv-result").style.display = "block";
+      $("iv-profile").textContent = data.profile;
+      $("iv-next").style.display = "none";
+      $("iv-back").style.display = "none";
+      $("iv-step").textContent = "Gespeichert, Emil nutzt das ab sofort.";
+      renderBanners(); renderUsage();
+    } catch (e) {
+      $("iv-next").disabled = false;
+      $("iv-next").textContent = "Nochmal versuchen";
+      $("iv-step").textContent = "Fehler: " + e.message;
+    }
+  });
+
+
+  // ---------- Prozess-Pruefung ----------
+  // Kein Schaubild: ein Knopf, danach steht da, was nicht laeuft.
+  const CHECK_NAMEN = { openai: "Emils Kopf", email: "E-Mail", icloud: "Apple Kalender",
+                        obsidian: "Obsidian", whatsapp: "WhatsApp", luma: "Luma",
+                        applepay: "Apple Pay" };
+
+  function chkRow(key, r) {
+    const tool = TOOLS.findIndex(t => t.check === key);
+    const fix = (!r.ok && tool >= 0)
+      ? '<button class="chk-fix" data-tool="' + tool + '">Einrichten</button>' : "";
+    return '<div class="chk-row' + (r.ok ? "" : " bad") + '">' +
+             '<span class="cdot"></span>' +
+             '<span class="cbody"><span class="cname">' + esc(CHECK_NAMEN[key] || key) + "</span>" +
+               '<div class="ctext">' + esc(r.text) + "</div></span>" + fix +
+           "</div>";
+  }
+
+  function renderCheckReport(d) {
+    const eintraege = Object.entries(d);
+    const kaputt = eintraege.filter(([, r]) => !r.ok);
+    const laeuft = eintraege.filter(([, r]) => r.ok);
+    let html = '<div class="chk-head">' + (kaputt.length
+      ? (kaputt.length === 1 ? "Ein Prozess läuft nicht." : kaputt.length + " Prozesse laufen nicht.")
+      : "Alles läuft.") + "</div>";
+    html += kaputt.map(([k, r]) => chkRow(k, r)).join("");
+    if (laeuft.length) {
+      if (kaputt.length) html += '<div class="chk-ok-head">Läuft</div>';
+      html += laeuft.map(([k, r]) => chkRow(k, r)).join("");
+    }
+    const out = $("check-report");
+    out.innerHTML = html;
+    out.querySelectorAll(".chk-fix").forEach(b =>
+      b.addEventListener("click", () => openTool(+b.dataset.tool)));
+  }
+
+  $("btn-check-all").addEventListener("click", async () => {
+    const btn = $("btn-check-all"), out = $("check-report");
+    btn.disabled = true;
+    btn.textContent = "Prüfe …";
+    out.style.display = "block";
+    out.innerHTML = '<span style="color:var(--muted)">Emil fragt jede Anbindung einzeln an, das dauert ein paar Sekunden.</span>';
+    try {
+      renderCheckReport(await (await post("/api/check-all")).json());
+    } catch (e) {
+      out.textContent = "Prüflauf fehlgeschlagen: " + e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Nochmal prüfen";
+    }
+  });
+
+  // ---------- Luma ----------
+  let lumaCookie = false;
+
+  async function loadLuma() {
+    try {
+      lumaCookie = (await (await api("/api/luma/status")).json()).cookie_gesetzt;
+    } catch (e) { lumaCookie = false; }
+    renderLumaState();
+  }
+
+  function renderLumaState(text) {
+    const el = $("luma-state");
+    if (!el) return;
+    if (text) { el.textContent = text; return; }
+    el.textContent = !(state.luma_ical_url || "").trim()
+      ? "Noch keine Abo-URL hinterlegt."
+      : (lumaCookie ? "Bereit. Emil kann dich auch selbst anmelden."
+                    : "Abgleich läuft. Zum Anmelden fehlt noch LUMA_SESSION_COOKIE in der .env.");
+  }
+
+  $("btn-save-ical").addEventListener("click", async () => {
+    state.luma_ical_url = $("f-luma-ical").value.trim();
+    await post("/api/settings", { luma_ical_url: state.luma_ical_url });
+    renderLumaState("Gespeichert.");
+    setTimeout(renderLumaState, 1500);
+  });
+
+  $("btn-luma-sync").addEventListener("click", async () => {
+    const btn = $("btn-luma-sync");
+    btn.disabled = true;
+    renderLumaState("Gleicht ab …");
+    try {
+      const d = await (await post("/api/luma/sync")).json();
+      if (d.fehler) renderLumaState(d.fehler);
+      else if (d.neu.length || d.verschoben.length)
+        renderLumaState(d.neu.length + " neu, " + d.verschoben.length + " verschoben.");
+      else renderLumaState(d.geprueft + " Events geprüft, alles schon im Kalender.");
+      loadCalendar();
+    } catch (e) {
+      renderLumaState("Abgleich fehlgeschlagen.");
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- Paket-Radar ----------
+  async function loadParcels() {
+    try {
+      const d = await (await api("/api/parcels")).json();
+      const box = $("parcel-list");
+      if (!d.parcels.length) {
+        box.innerHTML = '<div class="empty">Gerade ist nichts unterwegs.</div>';
+        return;
+      }
+      box.innerHTML = d.parcels.map(p =>
+        '<div class="parcel"><div>' +
+          '<a href="' + esc(p.url) + '" target="_blank" rel="noopener"><b>' + esc(p.carrier_name) + '</b></a> ' +
+          esc(p.status_text) + (p.merchant ? ' <span class="h">' + esc(p.merchant) + '</span>' : '') +
+          '<div class="h mono">' + esc(p.tracking) + '</div>' +
+        '</div>' +
+        '<button class="icon-btn plain" data-parcel="' + p.id + '" title="Entfernen">' + TRASH_SVG + '</button>' +
+        '</div>').join("");
+      box.querySelectorAll("[data-parcel]").forEach(b =>
+        b.addEventListener("click", async () => {
+          await post("/api/parcels/" + b.dataset.parcel + "/delete");
+          loadParcels();
+        }));
+    } catch (e) { /* Dashboard läuft auch ohne Pakete weiter */ }
+  }
+
+  // ---------- Anpassen ----------
+  // Textfelder wachsen mit dem Inhalt, damit nichts unten abgeschnitten wird
+  function autoGrow(el) {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.max(el.scrollHeight + 2, 90) + "px";
+  }
+
+  function bindChips(id, key) {
+    $(id).querySelectorAll(".chip").forEach(c =>
+      c.addEventListener("click", () => { state[key] = c.dataset.val; renderCustom(); markDirty(); }));
+  }
+
+  const DETAIL_HINT = {
+    ultrakurz: "Eine Zeile pro Thema, nur das Nötigste. Details fragst du bei Bedarf nach.",
+    kompakt: "Termine von heute als Liste, weitere Tage als Einzeiler, gekürzte Betreffzeilen.",
+    ausfuehrlich: "Alles ausgeschrieben mit Datum und Ort, so wie früher.",
+  };
+
+  function renderCustom() {
+    document.querySelectorAll("#f-tone .chip").forEach(c => c.classList.toggle("active", c.dataset.val === state.tone));
+    document.querySelectorAll("#f-length .chip").forEach(c => c.classList.toggle("active", c.dataset.val === state.reply_length));
+    document.querySelectorAll("#f-autonomy .chip").forEach(c => c.classList.toggle("active", c.dataset.val === state.manager_autonomy));
+    document.querySelectorAll("#f-brief-detail .chip").forEach(c => c.classList.toggle("active", c.dataset.val === state.briefing_detail));
+    $("brief-detail-hint").textContent = DETAIL_HINT[state.briefing_detail] || "";
+    $("f-emojis").classList.toggle("on", state.use_emojis);
+    $("mem-num").textContent = state.history_limit;
+    $("brief-num").textContent = state.briefing_hour + ":00";
+    $("cald-num").textContent = state.briefing_cal_days === 1 ? "heute" : state.briefing_cal_days + " Tage";
+    $("mailmax-num").textContent = state.briefing_mail_max === 0 ? "nur Anzahl" : state.briefing_mail_max;
+    $("todomax-num").textContent = state.briefing_todo_max === 0 ? "nur Anzahl" : state.briefing_todo_max;
+    $("taskmax-num").textContent = state.briefing_task_max === 0 ? "nur Anzahl" : state.briefing_task_max;
+    renderToggles(); renderUsage();
+  }
+
+  function stepper(minusId, plusId, key, lo, hi) {
+    $(minusId).addEventListener("click", () => { state[key] = Math.max(lo, state[key] - 1); renderCustom(); markDirty(); });
+    $(plusId).addEventListener("click", () => { state[key] = Math.min(hi, state[key] + 1); renderCustom(); markDirty(); });
+  }
+
+  const saveState = $("save-state");
+  function markDirty() {
+    saveState.classList.remove("ok");
+    saveState.textContent = "Ungespeicherte Änderungen";
+  }
+
+  bindChips("f-tone", "tone");
+  bindChips("f-length", "reply_length");
+  bindChips("f-autonomy", "manager_autonomy");
+  bindChips("f-brief-detail", "briefing_detail");
+  stepper("cald-minus", "cald-plus", "briefing_cal_days", 1, 7);
+  stepper("mailmax-minus", "mailmax-plus", "briefing_mail_max", 0, 10);
+  stepper("todomax-minus", "todomax-plus", "briefing_todo_max", 0, 10);
+  stepper("taskmax-minus", "taskmax-plus", "briefing_task_max", 0, 10);
+
+  // Beide Knöpfe öffnen ein eigenes Fenster; nochmal drücken schließt es wieder,
+  // damit die Karte nicht in die Länge wächst.
+  function toggleOverlay(id) {
+    const ov = $(id), offen = ov.classList.contains("open");
+    ov.classList.toggle("open", !offen);
+    return !offen;
+  }
+
+  $("brief-more").addEventListener("click", () => toggleOverlay("brief-overlay"));
+  $("brief-modal-save").addEventListener("click", () => {
+    $("brief-overlay").classList.remove("open");
+    $("save-btn").click();
+  });
+
+  $("brief-preview").addEventListener("click", async () => {
+    if (!toggleOverlay("prev-overlay")) return;   // war offen, jetzt zu
+    const out = $("brief-preview-out");
+    out.textContent = "Baut die Vorschau …";
+    try {
+      const res = await post("/api/briefing/preview", state);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+      out.textContent = data.text;
+    } catch (e) {
+      out.textContent = "Vorschau fehlgeschlagen: " + e.message;
+    }
+  });
+  $("f-emojis").addEventListener("click", () => { state.use_emojis = !state.use_emojis; renderCustom(); markDirty(); });
+  $("mem-minus").addEventListener("click", () => { state.history_limit = Math.max(0, state.history_limit - 2); renderCustom(); markDirty(); });
+  $("mem-plus").addEventListener("click", () => { state.history_limit = Math.min(50, state.history_limit + 2); renderCustom(); markDirty(); });
+  $("brief-minus").addEventListener("click", () => { state.briefing_hour = Math.max(0, state.briefing_hour - 1); renderCustom(); markDirty(); });
+  $("brief-plus").addEventListener("click", () => { state.briefing_hour = Math.min(23, state.briefing_hour + 1); renderCustom(); markDirty(); });
+  ["f-name", "f-instructions", "f-orch", "f-agent", "f-interests"].forEach(id =>
+    $(id).addEventListener("input", markDirty));
+  ["f-instructions", "f-interests"].forEach(id =>
+    $(id).addEventListener("input", () => autoGrow($(id))));
+
+  async function loadSettings() {
+    const s = await (await api("/api/settings")).json();
+    Object.assign(state, s);
+    $("f-name").value = s.assistant_name;
+    $("f-instructions").value = s.custom_instructions;
+    $("f-orch").value = s.orchestrator_model;
+    $("f-agent").value = s.agent_model;
+    $("f-interests").value = s.interests;
+    autoGrow($("f-interests"));
+    $("f-luma").value = s.luma_urls;
+    $("f-luma-ical").value = s.luma_ical_url || "";
+    renderLumaState();
+    renderCustom(); renderRules(); renderTemplates(); renderApps(); renderBanners();
+    saveState.classList.remove("ok");
+    saveState.textContent = "Änderungen gelten sofort, kein Neustart nötig.";
+  }
+
+  $("save-btn").addEventListener("click", async () => {
+    const btn = $("save-btn");
+    btn.disabled = true;
+    try {
+      const res = await post("/api/settings", {
+        ...state,
+        assistant_name: $("f-name").value,
+        custom_instructions: $("f-instructions").value,
+        orchestrator_model: $("f-orch").value,
+        agent_model: $("f-agent").value,
+        interests: $("f-interests").value,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      state.orchestrator_model = $("f-orch").value;
+      state.agent_model = $("f-agent").value;
+      state.interests = $("f-interests").value;
+      saveState.classList.add("ok");
+      saveState.textContent = "Gespeichert, gilt ab der nächsten Nachricht.";
+      renderUsage(); renderBanners();
+    } catch (e) {
+      saveState.classList.remove("ok");
+      saveState.textContent = "Fehler beim Speichern: " + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---------- Init ----------
+  loadStatus(); loadSettings(); loadStats(); loadTasks(); loadTodos(); loadFinance(); loadCalendar(); loadParcels(); loadLuma();
+  setInterval(loadStatus, 15000);
+  setInterval(loadStats, 15000);
+  setInterval(loadFinance, 60000);
+  setInterval(loadCalendar, 300000);
+</script>
+</body>
+</html>

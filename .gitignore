@@ -1,0 +1,18 @@
+# Secrets – NIE committen
+.env
+.env.*
+!.env.example
+
+# Laufzeitdaten: Datenbank, Logs, Whisper-Cache, Anmelde-Outbox
+data/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# System
+.DS_Store
