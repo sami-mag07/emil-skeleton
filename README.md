@@ -1,97 +1,96 @@
-# Emil – persönlicher KI-Assistent (Skelett)
+# Emil – personal AI assistant (skeleton)
 
-Ein persönlicher Assistent, den du per **WhatsApp oder Telegram** anschreibst, per Text
-oder Sprachnachricht. Er verwaltet Kalender, E-Mails, Notizen, To-dos und Ausgaben,
-schickt dir morgens ein Briefing und denkt proaktiv mit.
+A personal assistant you message via **WhatsApp or Telegram**, by text or
+voice message. It manages calendar, emails, notes, to-dos, and expenses,
+sends you a briefing in the morning, and thinks along proactively.
 
-Das hier ist das **Skelett**: die komplette Logik, ohne Daten von irgendwem.
-Du trägst deine eigenen Zugangsdaten in eine `.env` ein und es läuft auf deinem Rechner.
+This is the **skeleton**: the complete logic, without anyone's data.
+You put your own credentials into a `.env` and it runs on your machine.
 
-> **Neu hier?** Die Schritt-für-Schritt-Einrichtung steht in **[SETUP.md](SETUP.md)** –
-> geschrieben als Rezept, das du auch direkt einem Coding-Agenten (Claude Code, Cursor …)
-> geben kannst.
+> **New here?** The step-by-step setup is in **[SETUP.md](SETUP.md)** –
+> written as a recipe you can also hand directly to a coding agent (Claude Code, Cursor …).
 
 ---
 
-## Architektur
+## Architecture
 
-Eine Nachricht läuft immer denselben Weg:
+A message always takes the same path:
 
 ```
 WhatsApp / Telegram
         |
-   bot/*.py            Kanal-Adapter: Whitelist, Voice -> Text, Text -> Voice
+   bot/*.py            channel adapters: whitelist, voice -> text, text -> voice
         |
- agents/orchestrator   entscheidet: selbst antworten oder delegieren?
+ agents/orchestrator   decides: answer directly or delegate?
         |
    +----+----+----------------+----------------+
    |         |                |                |
 sekretaer  capture         research          admin
-Kalender   To-dos          Websuche          Rechnungen
-E-Mail     Notizen         Links lesen       Ausgaben
-Obsidian   Erinnerungen                      Fälligkeiten
+Calendar   To-dos          Web search        Invoices
+Email      Notes           Read links        Expenses
+Obsidian   Reminders                         Due dates
         |
-integrations/*.py       CalDAV, IMAP, SMTP, Obsidian, Luma, Websuche
+integrations/*.py       CalDAV, IMAP, SMTP, Obsidian, Luma, web search
         |
    db/store.py          SQLite (data/assistant.db)
 ```
 
-| Ordner | Was drin liegt |
+| Folder | What lives there |
 |---|---|
-| `main.py` | Startet Bot, Dashboard und die Hintergrund-Schleifen |
-| `bot/` | Telegram- und WhatsApp-Adapter (Whitelist, Medien, Audio) |
-| `agents/` | Orchestrator + vier Sub-Agents, jeder mit eigenem Prompt und Tools |
-| `core/` | Die eigentliche Logik: Briefing, Manager, E-Mail-Wächter, Events, Kontakte, Pakete, Einstellungen, Sprache |
-| `integrations/` | Anbindung nach außen: Kalender, IMAP, SMTP, Obsidian, Luma, Websuche |
-| `db/` | SQLite-Schema und Zugriff, Nachrichten-Log |
-| `web/` | Dashboard (aiohttp + eine HTML-Datei, kein Build-Schritt) |
-| `scripts/` | Optionale Mac-Bridge (Obsidian-Sync, Erinnerungen, Luma-Anmeldung) |
-| `tests/` | 155 Tests, laufen ohne Netz und ohne API-Key |
+| `main.py` | Starts the bot, the dashboard, and the background loops |
+| `bot/` | Telegram and WhatsApp adapters (whitelist, media, audio) |
+| `agents/` | Orchestrator + four sub-agents, each with its own prompt and tools |
+| `core/` | The actual logic: briefing, manager, email watcher, events, contacts, packages, settings, language |
+| `integrations/` | Connections to the outside: calendar, IMAP, SMTP, Obsidian, Luma, web search |
+| `db/` | SQLite schema and access, message log |
+| `web/` | Dashboard (aiohttp + one HTML file, no build step) |
+| `scripts/` | Optional Mac bridge (Obsidian sync, reminders, Luma signup) |
+| `tests/` | 155 tests, run without network and without an API key |
 
-**Zwei Konfigurationsebenen:**
+**Two configuration layers:**
 
-- `.env` – Secrets und Infrastruktur (Keys, Passwörter, Pfade). Wird nie committed.
-- `data/settings.json` – Verhalten (Persona, Ton, Briefing-Umfang, eigene Regeln).
-  Änderbar im Dashboard, wird **pro Nachricht frisch geladen**, gilt sofort ohne Neustart.
+- `.env` – secrets and infrastructure (keys, passwords, paths). Never committed.
+- `data/settings.json` – behavior (persona, tone, briefing scope, custom rules).
+  Editable in the dashboard, **reloaded fresh for every message**, takes effect immediately without a restart.
 
 ---
 
-## Was Emil kann
+## What Emil can do
 
 **Sekretär**
-Termine anlegen, auflisten, löschen (CalDAV, z.B. iCloud oder Nextcloud).
-E-Mails lesen und zusammenfassen (IMAP, zwei Konten), Mails in deinem Namen senden (SMTP).
-Obsidian-Notizen suchen, lesen, anlegen.
+Create, list, and delete appointments (CalDAV, e.g. iCloud or Nextcloud).
+Read and summarize emails (IMAP, two accounts), send mail on your behalf (SMTP).
+Search, read, and create Obsidian notes.
 
 **Capture**
-To-dos, Ideen und Notizen merken, auflisten, abhaken. Erinnerungen setzen.
+Remember, list, and check off to-dos, ideas, and notes. Set reminders.
 
 **Research**
-Websuche mit Quellenangabe, einzelne Links lesen und zusammenfassen.
+Web search with sources cited, read and summarize individual links.
 
 **Admin**
-Rechnungen per Foto oder PDF erfassen (Vision), Fälligkeiten im Blick behalten,
-Ausgaben erfassen (manuell oder per Webhook vom Handy).
+Capture invoices from a photo or PDF (vision), keep an eye on due dates,
+track expenses (manually or via webhook from your phone).
 
-**Automatisch im Hintergrund**
-- Morgen-Briefing zur eingestellten Stunde: Termine, neue Mails, To-dos, fällige Rechnungen
-- E-Mail-Wächter: prüft regelmäßig neue Mails, trägt erkannte Termine in den Kalender ein
-- Paket-Radar: erkennt Sendungsnummern in Mails und meldet Statuswechsel
-- Kontakt-Erfassung: Screenshot eines Profils schicken, Emil legt eine Notiz an
-- Event-Scout: scannt hinterlegte Luma-/ICS-Quellen und schlägt passende Events vor
-- Manager: schaut auf offene To-dos und schlägt konkrete nächste Schritte vor
+**Automatically in the background**
+- Morning briefing at the configured hour: appointments, new emails, to-dos, invoices due
+- Email watcher: regularly checks for new mail, adds detected appointments to the calendar
+- Package radar: detects tracking numbers in emails and reports status changes
+- Contact capture: send a screenshot of a profile, Emil creates a note
+- Event scout: scans configured Luma/ICS sources and suggests matching events
+- Manager: looks at open to-dos and suggests concrete next steps
 
-Alles Optionale schaltet sich selbst ab, wenn die passenden Werte in der `.env` fehlen.
-Ohne Obsidian-Pfad landen Notizen einfach in der Datenbank, ohne CalDAV sagt der
-Sekretär, dass der Kalender nicht verbunden ist.
+Everything optional switches itself off when the matching values are missing from the `.env`.
+Without an Obsidian path, notes simply go into the database; without CalDAV, the
+Sekretär says the calendar is not connected.
 
 ---
 
-## Schnellstart
+## Quick start
 
 ```bash
-cp .env.example .env          # dann .env ausfüllen (mindestens Telegram + OpenAI)
-uv venv --python 3.12         # oder: python3.12 -m venv .venv
+cp .env.example .env          # then fill in .env (at least Telegram + OpenAI)
+uv venv --python 3.12         # or: python3.12 -m venv .venv
 uv pip install -r requirements.txt
 .venv/bin/python main.py
 ```
@@ -99,31 +98,31 @@ uv pip install -r requirements.txt
 Dashboard: http://127.0.0.1:8300
 Tests: `.venv/bin/python -m pytest`
 
-Zum Ausprobieren ohne Kosten: `MOCK_LLM=true` in der `.env` – dann laufen alle Wege
-durch, aber es geht kein Aufruf an OpenAI raus.
+To try it out at no cost: set `MOCK_LLM=true` in the `.env` – all paths then run
+through, but no call goes out to OpenAI.
 
-Ausführlich, mit allen Zugangsdaten einzeln erklärt: **[SETUP.md](SETUP.md)**
+In detail, with every credential explained one by one: **[SETUP.md](SETUP.md)**
 
 ---
 
-## Kosten
+## Costs
 
-Der einzige bezahlte Dienst ist die OpenAI API. Spracherkennung (faster-whisper) und
-Sprachausgabe (edge-tts) laufen lokal und kostenlos. Es braucht keinen Server: der Bot
-holt seine Nachrichten per Long Polling ab, das läuft auf jedem Laptop.
+The only paid service is the OpenAI API. Speech recognition (faster-whisper) and
+speech output (edge-tts) run locally and for free. No server is needed: the bot
+fetches its messages via long polling, which runs on any laptop.
 
-## Sicherheit
+## Security
 
-- Beide Kanäle haben eine **Whitelist**: Telegram prüft die User-ID, WhatsApp die
-  Telefonnummer. Alles andere wird still ignoriert.
-- Secrets stehen ausschließlich in der `.env`, nie im Code. Die `.env` ist in
-  `.gitignore` – wenn doch mal ein Key im Repo landet, hilft nur: Key neu erzeugen.
-- Das Dashboard hört standardmäßig nur auf `127.0.0.1`. Soll es von außen erreichbar
-  sein, ist `DASHBOARD_PASSWORD` Pflicht, sonst bleibt es lokal.
-- Der Ausgaben-Webhook prüft ein eigenes Secret und antwortet ohne dieses mit 503.
+- Both channels have a **whitelist**: Telegram checks the user ID, WhatsApp the
+  phone number. Everything else is silently ignored.
+- Secrets live exclusively in the `.env`, never in the code. The `.env` is in
+  `.gitignore` – if a key does end up in the repo, the only fix is to generate a new key.
+- The dashboard listens only on `127.0.0.1` by default. If it is meant to be reachable
+  from outside, `DASHBOARD_PASSWORD` is mandatory, otherwise it stays local.
+- The expenses webhook checks its own secret and responds with 503 without it.
 
-## Umbenennen
+## Renaming
 
-Der Assistent heißt hier Emil. Der Name steht in Prompts, im Dashboard und in ein paar
-Dateinamen unter `scripts/`. Im Dashboard unter „Anpassen" lässt sich der Anzeigename
-ohne Codeänderung setzen.
+The assistant is called Emil here. The name appears in prompts, in the dashboard, and
+in a few file names under `scripts/`. In the dashboard under "Anpassen", the display
+name can be set without changing code.
