@@ -9,6 +9,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
+
+# Standardmodelle, die EINZIGE Stelle mit Modellnamen im Code.
+# ORCHESTRATOR_MODEL / AGENT_MODEL in der .env überschreiben sie.
+DEFAULT_MODELS = {"orchestrator": "gpt-5.4-mini", "agent": "gpt-5.5"}
+
 class ConfigError(Exception):
     """Fehlende oder ungültige Konfiguration."""
 
@@ -113,8 +118,8 @@ def load_config(env_file: str | Path | None = None) -> Config:
         telegram_bot_token=token,
         allowed_user_id=allowed_user_id,
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
-        orchestrator_model=os.getenv("ORCHESTRATOR_MODEL", "gpt-4o-mini").strip(),
-        agent_model=os.getenv("AGENT_MODEL", "gpt-4o").strip(),
+        orchestrator_model=(os.getenv("ORCHESTRATOR_MODEL") or DEFAULT_MODELS["orchestrator"]).strip(),
+        agent_model=(os.getenv("AGENT_MODEL") or DEFAULT_MODELS["agent"]).strip(),
         mock_llm=_parse_bool(os.getenv("MOCK_LLM", "false")),
         whisper_model=os.getenv("WHISPER_MODEL", "small").strip(),
         whisper_language=os.getenv("WHISPER_LANGUAGE", "de").strip(),

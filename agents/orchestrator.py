@@ -1,6 +1,6 @@
 """Orchestrator: liest jede Nachricht, antwortet selbst oder delegiert an einen Agent.
 
-Modell: günstiges ORCHESTRATOR_MODEL (gpt-4o-mini). Gedächtnis: die letzten
+Modell: ORCHESTRATOR_MODEL (Standard in core/config.py). Gedächtnis: die letzten
 Nachrichten aus dem Nachrichten-Log werden als Kontext mitgegeben.
 Blockierend – im Bot über asyncio.to_thread() aufrufen.
 """

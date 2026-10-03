@@ -1,6 +1,6 @@
 import pytest
 
-from core.config import ConfigError, load_config
+from core.config import DEFAULT_MODELS, ConfigError, load_config
 
 
 @pytest.fixture(autouse=True)
@@ -31,7 +31,7 @@ def test_valid_config(monkeypatch, tmp_path):
     config = load_config(env_file=tmp_path / "leer.env")
     assert config.allowed_user_id == 42
     assert config.mock_llm is True
-    assert config.orchestrator_model == "gpt-4o-mini"
-    assert config.agent_model == "gpt-4o"
+    assert config.orchestrator_model == DEFAULT_MODELS["orchestrator"]
+    assert config.agent_model == DEFAULT_MODELS["agent"]
     assert config.obsidian_vault_path is None
     assert config.whisper_language == "de"

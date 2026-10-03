@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 
 from core import settings as runtime_settings
-from core.config import Config, ConfigError, load_config
+from core.config import DEFAULT_MODELS, Config, ConfigError, load_config
 from db import store
 
 logger = logging.getLogger(__name__)
@@ -106,8 +106,8 @@ def permission_status(mode: str) -> dict:
         # Nur der Anzeigename für die Begrüßung im Dashboard, kein Secret.
         "owner_name": os.getenv("OWNER_NAME", "").strip(),
         "mock_llm": os.getenv("MOCK_LLM", "false").strip().lower() in ("1", "true", "yes", "on"),
-        "orchestrator_model": os.getenv("ORCHESTRATOR_MODEL", "gpt-4o-mini"),
-        "agent_model": os.getenv("AGENT_MODEL", "gpt-4o"),
+        "orchestrator_model": os.getenv("ORCHESTRATOR_MODEL") or DEFAULT_MODELS["orchestrator"],
+        "agent_model": os.getenv("AGENT_MODEL") or DEFAULT_MODELS["agent"],
         "permissions": permissions,
     }
 
